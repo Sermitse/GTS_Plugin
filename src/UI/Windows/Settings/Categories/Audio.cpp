@@ -191,7 +191,7 @@ namespace GTS {
 				
 				ImGui::Spacing();
 				ImGuiEx::SliderF("Moan/Laugh Falloff", &Config::Audio.fFallOffMultiplier, 0.02f, 6.0f, T8, "%.2fx");
-				ImGuiEx::SliderF("Moan/Laugh Volume", &Config::Audio.fVoiceVolumeMult, 0.02f, 1.0f, T9, "%.2fx");
+				ImGuiEx::SliderF("Moan/Laugh Volume", &Config::Audio.fVoiceVolumeMultiplier, 0.02f, 1.0f, T9, "%.2fx");
 
 				ImGui::Spacing();
 			}

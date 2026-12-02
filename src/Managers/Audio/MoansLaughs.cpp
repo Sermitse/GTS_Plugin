@@ -150,7 +150,7 @@ namespace GTS {
             std::string SoundToPlay;
             FallOff *= Scale;
             FallOff *= Config::Audio.fFallOffMultiplier;
-            volume *= Config::Audio.fVoiceVolumeMult;
+            volume *= Config::Audio.fVoiceVolumeMultiplier;
 
             switch (Source) {
                 case EmotionTriggerSource::Crushing:
@@ -191,7 +191,7 @@ namespace GTS {
             std::string SoundToPlay;
             FallOff *= Scale;
             FallOff *= Config::Audio.fFallOffMultiplier;
-            volume *= Config::Audio.fVoiceVolumeMult;
+            volume *= Config::Audio.fVoiceVolumeMultiplier;
             
             switch (Source) {
                 case EmotionTriggerSource::Absorption:

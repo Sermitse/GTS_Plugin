@@ -146,8 +146,11 @@ namespace GTS {
 	}
 
 	void DoOverkill(Actor* attacker, Actor* receiver, float damage) {
-		if (damage > GetMaxAV(receiver, ActorValue::kHealth)) { // Overkill effect
+		if (damage * GetCalamityPowerLevelScaled(attacker, 0.5f) * GetDifficultyMultiplier(attacker, receiver) > GetMaxAV(receiver, ActorValue::kHealth)) { // Overkill effect
 			float size_difference = get_scale_difference(attacker, receiver, SizeType::VisualScale, true, false);
+			if (GetCalamityPowerLevel(attacker) > 1.5f) {
+				size_difference *= GetCalamityPowerLevelScaled(attacker, 0.25f);
+			}
 			if (size_difference >= 16.0f) {
 				OverkillManager::GetSingleton().Overkill(attacker, receiver);
 			}

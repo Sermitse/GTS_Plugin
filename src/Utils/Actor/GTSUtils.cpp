@@ -797,7 +797,7 @@ namespace GTS {
 						}
 
 						if (Calamity > 1.5f) {
-							float damage = 0.75f * Calamity * giantScale/get_visual_scale(otherActor);
+							float damage = 0.75f * Calamity * giantScale/get_visual_scale(otherActor) * GetDifficultyMultiplier(giant, otherActor);
 							InflictSizeDamage(giant, otherActor, damage);
 
 							float health = GetAV(otherActor, ActorValue::kHealth);

@@ -20,7 +20,7 @@ namespace {
 
 	const bool TinyCalamity_PushFromHit(Actor* attacker, Actor* receiver, bool wasPowerAttack, std::string_view hitName) {
 		if (TinyCalamityActive(attacker)) {
-			if (hitName.contains("Bow")) {
+			if (hitName.contains("Bow") && GetCalamityPowerLevel(attacker) < 1.5f) {
 				return false;
 			}
 			float size_difference = get_scale_difference(attacker, receiver, SizeType::VisualScale, true, false);
@@ -30,9 +30,11 @@ namespace {
 
 			const float ragdollThreshold = wasPowerAttack ? 0.35 : 0.25f;
 			float hp = GetHealthPercentage(receiver);
-
-			const bool canRagdoll = hp <= 0.25f * (wasPowerAttack ? 0.75f : 1.0f) && !IsActionOnCooldown(receiver, CooldownSource::Misc_TinyCalamity_Ragdoll);
+			const float calamityPower = GetCalamityPowerLevelScaled(attacker, 0.5f);
+			const bool canRagdoll = hp <= 0.25f * GetCalamityPowerLevel(attacker) * (wasPowerAttack ? 0.75f : 1.0f ) && !IsActionOnCooldown(receiver, CooldownSource::Misc_TinyCalamity_Ragdoll) && size_difference > 5.0f;
 			const bool canStagger = !IsActionOnCooldown(receiver, CooldownSource::Misc_TinyCalamity_Hit);	
+
+			float pushPower = 160.0f * calamityPower;
 
 			float staggerChance = std::clamp(1.35f - hp, 0.35f, 1.0f);
 			const bool allowStagger = RandomFloat(0.0f, 100.0f) <= staggerChance * 100.0f;
@@ -40,7 +42,10 @@ namespace {
 
 			if (canRagdoll) {
 				SpawnParticle(receiver, 6.00f, "GTS/Effects/TinyCalamity.nif", NiMatrix3(), receiver->GetPosition(), get_visual_scale(receiver) * 4.5f, 7, nullptr); 
-				PushForward(attacker, receiver, std::clamp(160.0f * size_difference, 120.0f, 1200.0f));
+				if (GetCalamityPowerLevel(attacker) > 1.5f) {
+					SpawnParticle(receiver, 6.00f, "GTS/Effects/TinyCalamity.nif", NiMatrix3(), receiver->GetPosition(), get_visual_scale(receiver) * 4.5f * GetCalamityPowerLevelScaled(attacker, 0.20f), 7, nullptr); 
+				}
+				PushForward(attacker, receiver, std::clamp(pushPower * size_difference, 160.0f, 1200.0f * GetCalamityPowerLevelScaled(attacker, 0.5f)));
 				ApplyActionCooldown(receiver, CooldownSource::Misc_TinyCalamity_Ragdoll);
 				soundVolume = 1.0f;
 				camShake *= 2.0f;

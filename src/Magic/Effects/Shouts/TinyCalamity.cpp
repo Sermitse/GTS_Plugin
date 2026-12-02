@@ -105,11 +105,16 @@ namespace GTS {
 				Rumbling::For("TinyCalamityRumble", caster, 4.0f, 0.14f, "NPC COM [COM ]", 0.10f, 0.0f);
 			}
 
-			if (CalamityLevel > 1.1f) {
+			if (CalamityLevel > 1.5f) {
 				Notify(CalamityLevel < 2.1f ? TinyCalamity_Word2 : TinyCalamity_Word3);
+				if (CalamityLevel >= 3.0f && get_target_scale(caster) < 1.5f) {
+					set_target_scale(caster, 1.5f);
+				} 
+				else if (CalamityLevel < 3.0f && get_target_scale(caster) < 1.25f) {
+					set_target_scale(caster, 1.25f);
+				} 
 			}
 		}
-		
 	}
 
 	void TinyCalamity::OnUpdate() {
