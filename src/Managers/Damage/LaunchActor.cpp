@@ -245,6 +245,7 @@ namespace GTS {
 			if (!giant) {
 				return;
 			}
+			
 			float giantScale = get_visual_scale(giant);
 
 			float LAUNCH_UP_THRESHOLD = GetActorRagdollThreshold(giant);
@@ -279,6 +280,9 @@ namespace GTS {
 
 			for (auto otherActor: find_actors()) {
 				if (otherActor != giant) {
+					if (DisallowSizeDamage(giant, otherActor)) {
+						continue;
+					}
 					float tinyScale = get_visual_scale(otherActor);
 					if (giantScale / tinyScale > STAGGER_THRESHOLD) {
 						NiPoint3 actorLocation = otherActor->GetPosition();
@@ -343,6 +347,9 @@ namespace GTS {
 			const bool Calamity = TinyCalamityActive(giant);
 			for (auto otherActor: find_actors()) {
 				if (otherActor != giant) {
+					if (DisallowSizeDamage(giant, otherActor)) {
+						continue;
+					}
 					float tinyScale = get_visual_scale(otherActor);
 					if (giantScale / tinyScale > STAGGER_THRESHOLD) {
 						NiPoint3 actorLocation = otherActor->GetPosition();

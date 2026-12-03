@@ -548,9 +548,9 @@ namespace {
 	}
 
 	void ProtectSmallOnesEvent(const ManagedInputEvent& data) {
-		static Timer ProtectTimer = Timer(5.0);
+		static Timer ProtectTimer = Timer(2.0);
 		if (ProtectTimer.ShouldRunFrame()) {
-			Utils_ProtectTinies(SizeManager::BalancedMode());
+			Utils_ProtectTinies();
 		}
 	}
 

@@ -432,7 +432,7 @@ namespace {
 
 	// [ V O R E]
 	void GTS_HS_Vore_OpenMouth(AnimationEventData& data) {
-		Grab_Fixes::GTSGrab_DelayedVore(&data.giant, 0.2f);
+		Grab_Fixes::GTSGrab_DelayedVore(&data.giant, 0.05f);
 	}
 
 	void GTS_HS_Vore_CloseMouth(AnimationEventData& data) {}
@@ -442,6 +442,7 @@ namespace {
 
 	void GTS_HS_Vore_SwallowTiny(AnimationEventData& data) {
 		Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundSwallow, &data.giant, 1.0f, "NPC Head [Head]"); // Play sound
+		Grab_Fixes::GTSGrab_DelayedSmile(&data.giant, 1.2f);
 		Grab_Fixes::GTSGrab_FullyEatTiny(&data.giant);
 		//Grab::FailSafeReset(&data.giant);
 	}

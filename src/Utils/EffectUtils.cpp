@@ -6,9 +6,37 @@
 #include "Managers/Rumble.hpp"
 #include "Managers/Animation/Utils/AnimationUtils.hpp"
 #include "Managers/ExplosionManager.hpp"
+using namespace GTS;
+
+namespace {
+	const char* GetParticlePath(ParticleType a_type) {
+		switch (a_type) {
+			case ParticleType::Red:     return "GTS/Magic/Life_Drain.nif";
+			case ParticleType::DarkRed: return "GTS/Magic/Life_Drain_Dark.nif";
+			case ParticleType::Green:   return "GTS/Magic/Slow_Grow.nif";
+			case ParticleType::Blue:    return "GTS/Magic/Soul_Drain.nif";
+			case ParticleType::Hearts:  return "GTS/Magic/Hearts.nif";
+			default:                    return nullptr;
+		}
+	}
+}
 
 namespace GTS {
 	
+	void SpawnCustomParticleImpl(Actor* a_actor, ParticleType a_type, const NiPoint3& a_pos, float a_scaleMult) {
+		const char* path = GetParticlePath(a_type);
+		if (!a_actor || !path) {
+			return;
+		}
+
+		float scale = a_scaleMult * GetSizeFromBoundingBox(a_actor);
+		if (a_actor->IsDead()) {
+			scale *= 0.33f;
+		}
+
+		SpawnParticle(a_actor, 4.60f, path, NiMatrix3(), a_pos, scale, 7, nullptr);
+	}
+
 	void SpawnHearts(Actor* giant, Actor* tiny, float Z, float scale, bool hugs, NiPoint3 CustomPos) {
 
 		bool Allow = Config::General.bShowHearts;
@@ -26,54 +54,41 @@ namespace GTS {
 				Position.z -= Z * get_visual_scale(giant);
 			}
 
-			SpawnCustomParticle(giant, ParticleType::Hearts, Position, "NPC COM [COM ]", get_visual_scale(giant) * scale);
+			SpawnCustomParticleAtPoint(giant, ParticleType::Hearts, Position, get_visual_scale(giant) * scale);
 		}
 	}
 
-	void SpawnCustomParticle(Actor* actor, ParticleType Type, NiPoint3 spawn_at_point, std::string_view spawn_at_node, float scale_mult) {
-		if (actor) {
-			float scale = scale_mult * GetSizeFromBoundingBox(actor);
+	// At world coordinates. The actor is only used for scale and as the owner of the effect.
+	void SpawnCustomParticleAtPoint(Actor* a_actor, ParticleType a_type, const NiPoint3& a_point, float a_scaleMult) {
+		SpawnCustomParticleImpl(a_actor, a_type, a_point, a_scaleMult);
+	}
 
-			if (actor->IsDead()) {
-				scale *= 0.33f;
-			}
+	// On a node of the actor, by name. Offset is in world space and is optional.
+	void SpawnCustomParticleAtNode(Actor* a_actor, ParticleType a_type, std::string_view a_nodeName, float a_scaleMult, const NiPoint3& a_offset) {
+		if (!a_actor) {
+			return;
+		}
+		NiAVObject* node = find_node(a_actor, a_nodeName);
+		if (!node) {
+			logger::warn("SpawnCustomParticle: node '{}' not found", a_nodeName);
+			return;
+		}
+		SpawnCustomParticleImpl(a_actor, a_type, node->world.translate + a_offset, a_scaleMult);
+	}
 
-			auto node = find_node(actor, spawn_at_node);
-			if (!node) {
-				logger::info("!Node: {}", spawn_at_node);
-				return;
-			}
-			const char* particle_path = "None";
-			switch (Type) {
-			case ParticleType::Red:
-				particle_path = "GTS/Magic/Life_Drain.nif";
-				break;
-			case ParticleType::DarkRed:
-				particle_path = "GTS/Magic/Life_Drain_Dark.nif";
-				break;
-			case ParticleType::Green:
-				particle_path = "GTS/Magic/Slow_Grow.nif";
-				break;
-			case ParticleType::Blue:
-				particle_path = "GTS/Magic/Soul_Drain.nif";
-				break;
-			case ParticleType::Hearts:
-				particle_path = "GTS/Magic/Hearts.nif";
-				break;
-			case ParticleType::None:
-				return;
-				break;
-			}
-			NiPoint3 pos;
+	// On an already resolved node (any object, not only the actor's own skeleton).
+	void SpawnCustomParticleAtNode(Actor* a_actor, ParticleType a_type, NiAVObject* a_node, float a_scaleMult, const NiPoint3& a_offset) {
+		if (!a_node) {
+			return;
+		}
+		SpawnCustomParticleImpl(a_actor, a_type, a_node->world.translate + a_offset, a_scaleMult);
+	}
 
-			if (spawn_at_point.Length() > 1.0f) {
-				pos = spawn_at_point;
-			}
-			else {
-				pos = node->world.translate;
-			}
-
-			SpawnParticle(actor, 4.60f, particle_path, NiMatrix3(), pos, scale, 7, nullptr);
+	void SpawnCustomParticle(Actor* a_actor, ParticleType a_type, NiPoint3 a_point, std::string_view a_node, float a_scaleMult) {
+		if (!a_node.empty()) {
+			SpawnCustomParticleAtNode(a_actor, a_type, a_node, a_scaleMult);
+		} else {
+			SpawnCustomParticleAtPoint(a_actor, a_type, a_point, a_scaleMult);
 		}
 	}
 

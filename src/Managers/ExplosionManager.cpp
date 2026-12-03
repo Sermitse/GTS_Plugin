@@ -11,6 +11,12 @@ namespace {
 	void CreateParticle(Actor* actor, NiPoint3 position, float scale) {
 		GTS_PROFILE_SCOPE("Explosion: CreateParticle");
 		
+		if (auto data = Transient::GetActorData(actor)) {
+			if (data->ProtectionEnabled) {
+				SpawnCustomParticleAtPoint(actor, ParticleType::Red, position, scale * 0.325f);
+			}
+		}
+
 		if (HighHeelManager::IsWearingHH(actor)) {
 			SpawnParticle(actor, 4.60f, "GTS/Effects/Footstep_High_Heel.nif", NiMatrix3(), position, scale * 2.9f, 7, nullptr);
 			SpawnParticle(actor, 4.60f, "GTS/Effects/Footstep.nif", NiMatrix3(), position, scale * 2.9f, 7, nullptr); // Spawn both

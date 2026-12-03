@@ -18,6 +18,10 @@ namespace {
 	PSString TButtCrush			= "Remaining cooldown of Butt Crush";
 	PSString TShrinkOutburst 	= "Remaining cooldown of ShrinkOutburst";
 	PSString TCalamityDuration	= "Remaining duration of Tiny Calamity";
+	PSString TProtectDuration   = "Tiny Protection is active\n"
+			"- You can walk around allies without the risk of crushing them\n"
+			"- This protection drains your stamina while active. \n"
+			"- Duration is based on your stamina\n";
 
 	PSString TDamageResist = "Total damage resistance in percent.\n"
 		"Effectively increases total HP.";
@@ -72,6 +76,7 @@ namespace ImGuiEx {
 		m_ButtCrush					= std::make_unique<DynIconCooldownButtCrush>(m_iconSize);
 		m_ShrinkOutburst			= std::make_unique<DynIconCooldownShrinkOutburst>(m_iconSize);
 		m_CalamityDuration			= std::make_unique<DynIconDurationTinyCalamity>(m_iconSize);
+		m_ProtectTiniesDuration		= std::make_unique<DynIconTinyProtection>(m_iconSize);
 	}
 
 	uint8_t StatusBar::Draw(RE::Actor* a_actor, uint32_t a_visFlags, uint32_t a_ASFlags, bool* a_stateChanged, bool a_preview) {
@@ -125,6 +130,9 @@ namespace ImGuiEx {
 		// ----- Duration
 		const float TotalCalamityDuration = T->TinyCalamity_StartingDuration;
 		float CalamityDurationLeft = TotalCalamityDuration - T->TinyCalamity_SecondsPassed;
+
+		float ProtectionSecondsLeft = T->ProtectionDrain.protectionSecondsLeft;
+		const float ProtectionPercentage = T->ProtectionDrain.protectionPercent;
 		// Dummy values for preview mode
 		if (a_preview) {
 			fDamageResist = 100.0f;
@@ -165,6 +173,7 @@ namespace ImGuiEx {
 		bool Draw_ButtCrush					= !(a_visFlags & StatusbarFlag_HideButtCrush);
 		bool Draw_ShrinkOutburst 			= !(a_visFlags & StatusbarFlag_HideShrinkOutburst);
 		bool Draw_CalamityDuration			= !(a_visFlags & StatusbarFlag_HideCalamityDuration);
+		bool Draw_ProtectTinies				= !(a_visFlags & StatusbarFlag_HideProtectDuration);
 
 		bool AS_damageReductionIcon       	= (a_ASFlags & StatusbarASFlag_ASDamageReduction);
 		bool AS_lifeAbsorbIcon            	= (a_ASFlags & StatusbarASFlag_ASLifeAbsorbtion);
@@ -184,6 +193,7 @@ namespace ImGuiEx {
 		bool AS_ButtCrush					= (a_ASFlags & StatusbarASFlag_ASButtCrush);
 		bool AS_ShrinkOutburst				= (a_ASFlags & StatusbarASFlag_ASShrinkOutburst);
 		bool AS_CalamityDuration			= (a_ASFlags & StatusbarASFlag_ASCalamityDuration);
+		bool AS_ProtectTinies				= (a_ASFlags & StatusbarASFlag_ASProtectTinies);
 
 		const float RowY = ImGui::GetCursorPosY();
 		float cursorX = ImGui::GetCursorPosX();
@@ -295,6 +305,15 @@ namespace ImGuiEx {
 			m_CalamityDuration->Resize(m_iconSize);
 			if (m_CalamityDuration->Draw(CalamityDurationLeft, TotalCalamityDuration, AS_CalamityDuration)) {
 				if (m_enableToolTips) Tooltip(TCalamityDuration, true);
+				ImUtil::AdvanceCursorInline(cursorX, RowY, m_iconSize, m_padding);
+				m_combiCurValueState += CalamityDurationLeft;
+				drawnIcons++;
+			}
+		}
+		if (Draw_ProtectTinies) {
+			m_ProtectTiniesDuration->Resize(m_iconSize);
+			if (m_ProtectTiniesDuration->Draw(ProtectionPercentage, ProtectionSecondsLeft, AS_CalamityDuration)) {
+				if (m_enableToolTips) Tooltip(TProtectDuration, true);
 				ImUtil::AdvanceCursorInline(cursorX, RowY, m_iconSize, m_padding);
 				m_combiCurValueState += CalamityDurationLeft;
 				drawnIcons++;

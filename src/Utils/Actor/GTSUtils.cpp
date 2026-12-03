@@ -27,6 +27,49 @@
  * for general Mod-related functionality
  */
 
+namespace TinyProtection {
+	using namespace GTS;
+
+	constexpr double kSampleWindow    = 0.25;    // game seconds per sample
+	constexpr float  kSmoothing       = 0.3f;    // only matters when TimeScale / perks change the cost
+	constexpr float  kMinDrain        = 0.001f;  // stamina points/sec; below this = effectively free
+	constexpr float  kStaminaFloor    = 1.0f;    // protection breaks at stamina <= 1 (see Utils_ManageTinyProtection)
+	constexpr float  kInfiniteSeconds = 48000.0f; // the icon prints "∞" above 900
+
+	void ResetProtectionEstimate(TransientActorData* a_data) {
+		a_data->ProtectionDrain = {};
+	}
+
+	void UpdateProtectionEstimate(Actor* a_actor, TransientActorData* a_data) {
+		auto& est = a_data->ProtectionDrain;
+
+		const float stamina = GetAV(a_actor, ActorValue::kStamina);
+		if (!(stamina > 0.0f)) { // also catches NaN
+			ResetProtectionEstimate(a_data);
+			return;
+		}
+
+		est.protectionPercent = std::clamp(GetStaminaPercentage(a_actor), 0.0f, 1.0f);
+
+		const double now = Time::WorldTimeElapsed();
+		const double elapsed = now - est.anchorTime;
+
+		if (est.anchorTime < 0.0 || elapsed < 0.0) { // first tick, or the clock went back (save load)
+			est.anchorTime = now;
+			est.spent = 0.0f;
+		}
+		else if (elapsed >= kSampleWindow) {
+			const float rate = est.spent / static_cast<float>(elapsed);
+			est.perSec = est.perSec > 0.0f ? std::lerp(est.perSec, rate, kSmoothing) : rate; // the cost is steady, so the first sample is trusted
+			est.spent = 0.0f;
+			est.anchorTime = now;
+		}
+
+		const float usable = std::max(stamina - kStaminaFloor, 0.0f);
+		est.protectionSecondsLeft = est.perSec > kMinDrain ? usable / est.perSec : kInfiniteSeconds;
+	}
+}
+
 namespace {
 
 	using namespace GTS;
@@ -65,16 +108,20 @@ namespace {
 		}	
 	}
 
-	bool Utils_ManageTinyProtection(Actor* a_actor, bool a_doForceCancel, bool a_BalanceMode) {
+	bool Utils_ManageTinyProtection(Actor* a_actor, bool a_doForceCancel) {
 		float sp = GetAV(a_actor, ActorValue::kStamina);
 
-		if (!a_doForceCancel && a_BalanceMode) {
+		if (!a_doForceCancel) {
 			float perk = Perk_GetCostReduction(a_actor);
-			float damage = 0.08f * TimeScale() * perk;
+			float damage = 0.0625f * TimeScale() * perk;
 			if (!a_actor->IsPlayerRef()) {
 				damage *= 0.5f; // less stamina drain for NPC's
 			}
+			
 			DamageAV(a_actor, ActorValue::kStamina, damage);
+			if (auto data = Transient::GetActorData(a_actor)) {
+				data->ProtectionDrain.spent += damage;
+			}
 		}
 
 		if (sp <= 1.0f || a_doForceCancel) {
@@ -305,12 +352,15 @@ namespace GTS {
 	bool DisallowSizeDamage(Actor* a_source, Actor* a_target) {
 		auto transient = Transient::GetActorData(a_source);
 		if (transient) {
-			if (transient->Protection == false) {
+			if (transient->ProtectionEnabled == false) {
 				return false;
 			}
-
+			bool Human = IsHuman(a_target);
+			if (!Human) {
+				return false; // Count non humans as always hostile
+			}
 			bool Hostile = IsHostile(a_source, a_target);
-			return transient->Protection && !Hostile;
+			return transient->ProtectionEnabled && !Hostile;
 		}
 
 		return false;
@@ -844,7 +894,7 @@ namespace GTS {
 	// IMMUNITY
 	//----------------------------------------------------
 
-	void Utils_ProtectTinies(bool Balance) { // This is used to avoid damaging friendly actors in towns and in general
+	void Utils_ProtectTinies() { // This is used to avoid damaging friendly actors in towns and in general
 		auto player = PlayerCharacter::GetSingleton();
 
 		for (auto actor: find_actors()) {
@@ -860,16 +910,16 @@ namespace GTS {
 				Rumbling::Once(name_com, actor, 4.0f, 0.20f, "NPC COM [COM ]", 0.0f);
 				Rumbling::Once(name_root, actor, 4.0f, 0.20f, "NPC Root [Root]", 0.0f);
 				
-				LaunchImmunityTask(actor, Balance);
+				LaunchImmunityTask(actor);
 			}
 		}
 	}
 
-	void LaunchImmunityTask(Actor* giant, bool Balance) {
+	void LaunchImmunityTask(Actor* giant) {
 		auto transient = Transient::GetActorData(giant);
 		if (transient) {
-			if (!transient->Protection) Notify("Protection Started");
-			transient->Protection = true;
+			if (!transient->ProtectionEnabled) Notify("Tiny Protection Started: allies are safe from your steps");
+			transient->ProtectionEnabled = true;
 		}
 
 		std::string name = std::format("Protect_{}", giant->formID);
@@ -888,14 +938,18 @@ namespace GTS {
 			}
 
 			auto giantref = gianthandle.get().get();
-			if (Utils_ManageTinyProtection(giantref, false, Balance)) {
+			auto data = Transient::GetActorData(giantref);
+
+			if (Utils_ManageTinyProtection(giantref, false)) {
+				TinyProtection::UpdateProtectionEstimate(giantref, data);
 				return true; // Have enough stamina ? Disallow to check further
 			}
 			if (transient) {
-				if (transient->Protection) Notify("Protection Ended");
-				transient->Protection = false; // reset protection to default value
+				if (transient->ProtectionEnabled) Notify("Tiny Protection Ended: out of staamina");
+				transient->ProtectionEnabled = false; // reset protection to default value
+				TinyProtection::ResetProtectionEstimate(data);
 			}
-			return Utils_ManageTinyProtection(giant, true, Balance); // stop task, immunity has ended
+			return Utils_ManageTinyProtection(giant, true); // stop task, immunity has ended
 		});
 	}
 

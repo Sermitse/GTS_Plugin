@@ -18,6 +18,7 @@
 #include "UI/Controls/Icons/DynIcon_Cooldown_ButtCrush.hpp"
 #include "UI/Controls/Icons/DynIcon_Cooldown_ShrinkOutburst.hpp"
 #include "UI/Controls/Icons/DynIcon_Duration_TinyCalamity.hpp"
+#include "UI/Controls/Icons/DynIcon_Duration_TinyProtection.hpp"
 
 namespace ImGuiEx {
 
@@ -41,6 +42,7 @@ namespace ImGuiEx {
 		StatusbarFlag_HideButtCrush			= 1 << 15,
 		StatusbarFlag_HideShrinkOutburst	= 1 << 16,
 		StatusbarFlag_HideCalamityDuration  = 1 << 17,
+		StatusbarFlag_HideProtectDuration 	= 1 << 18,
 	};
 
 	enum StatusbarAlwaysShowFlags : uint32_t {
@@ -63,6 +65,7 @@ namespace ImGuiEx {
 		StatusbarASFlag_ASButtCrush			= 1 << 15,
 		StatusbarASFlag_ASShrinkOutburst	= 1 << 16,
 		StatusbarASFlag_ASCalamityDuration	= 1 << 17,
+		StatusbarASFlag_ASProtectTinies     = 1 << 18,
 	};
 
 	class StatusBar {
@@ -97,6 +100,7 @@ namespace ImGuiEx {
 		std::unique_ptr<DynIconCooldownButtCrush> m_ButtCrush;
 		std::unique_ptr<DynIconCooldownShrinkOutburst> m_ShrinkOutburst;
 		std::unique_ptr<DynIconDurationTinyCalamity> m_CalamityDuration;
+		std::unique_ptr<DynIconTinyProtection> m_ProtectTiniesDuration;
 		
 	};
 }

@@ -119,7 +119,7 @@ namespace GTS {
                 ImGuiEx::HelpText("What is configuration Mode", THelp1);
                 ImGuiEx::CheckBox("Enable Size-Based Kill-Moves [3rd person only]", &Config::KillMove.bEnableKillMoves, T0);
                 ImGui::BeginDisabled(Config::KillMove.bThirdPersonBreastKillMove);
-                ImGuiEx::CheckBox("Configuration Mode", &Config::KillMove.bConfigureMode, T1);
+                ImGuiEx::CheckBox("Configuration Mode [First Person only]", &Config::KillMove.bConfigureMode, T1);
                 ImGui::EndDisabled();
                 ImGui::BeginDisabled(!Config::KillMove.bEnableKillMoves);
                 ImGui::Spacing();

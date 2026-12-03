@@ -75,8 +75,8 @@ namespace GTS {
 	//----------------------------------------------------
 	// IMMUNITY
 	//----------------------------------------------------
-	void Utils_ProtectTinies(bool Balance);
-	void LaunchImmunityTask(Actor* giant, bool Balance);
+	void Utils_ProtectTinies();
+	void LaunchImmunityTask(Actor* giant);
 
 	//----------------------------------------------------
 	// SIZE RELATED

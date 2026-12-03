@@ -43,6 +43,7 @@ namespace ImageList {
     PSString CooldownIcon_ShrinkOutburst        =   "cooldownicon_shrinkoutburst";
 
     PSString DurationIcon_CalamityDuration      =   "durationicon_tinycalamity";
+    PSString DurationIcon_ProtectTinies         =   "durationicon_protecttinies";
 }
 
 namespace GTS {

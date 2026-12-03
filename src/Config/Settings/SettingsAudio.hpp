@@ -60,7 +60,7 @@ struct SettingsAudio_t {
     float fTargetPitchAtScaleMin = 0.2f;
 
     float fFallOffMultiplier = 1.0f;
-    float fVoiceVolumeMultiplier = 0.425f;
+    float fVoiceVolumeMultiplier = 0.325f;
 
 };
 TOML_SERIALIZABLE(SettingsAudio_t);

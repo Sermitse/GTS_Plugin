@@ -15,6 +15,17 @@ namespace GTS {
 		float  MfgSpeed   = 1.0f; // the caller-supplied halflife/speed knob (AdjustFacialExpression's phenome_halflife/modifier_speed)
 	};
 
+	struct StaminaDrainEstimate {
+		// Output, read by the status bar icon
+		float protectionSecondsLeft = 0.0f;
+		float protectionPercent     = 0.0f;
+
+		// Working state
+		double anchorTime = -1.0;  // game time when the current window started, -1 = no window yet
+		float  spent      = 0.0f;  // stamina spent by the protection since anchorTime
+		float  perSec     = 0.0f;  // stamina points per second
+	};
+
 	struct TransientActorData {
 
 		float BaseHeight = 0.0f;
@@ -82,7 +93,10 @@ namespace GTS {
 		bool WasReanimated = false;
 		bool FPCrawling = false;
 		bool FPProning = false;
-		bool Protection = false;
+		// Protect Tinies
+		bool ProtectionEnabled = false;
+		StaminaDrainEstimate ProtectionDrain;
+		// 
 		bool GrowthPotion = false;
 		bool DevourmentDevoured = false;
 		bool DevourmentEaten = false;

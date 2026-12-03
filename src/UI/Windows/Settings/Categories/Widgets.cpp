@@ -83,6 +83,7 @@ namespace {
 		bool sOnTheEdge      	= !(ExtraSettings.iFlagsVis & ImGuiEx::StatusbarFlag_HideOnTheEdge);
 		bool sVoreAbsorbing  	= !(ExtraSettings.iFlagsVis & ImGuiEx::StatusbarFlag_HideVoreBeingAbsorbed);
 		bool sCalamityDuration	= !(ExtraSettings.iFlagsVis & ImGuiEx::StatusbarFlag_HideCalamityDuration);
+		bool sProtectionDuration = !(ExtraSettings.iFlagsVis & ImGuiEx::StatusbarFlag_HideProtectDuration);
 		ImUtil_Unique
 		{
 			if (ImGuiEx::CheckBox("Damage Reduction", &sDamReduction, TIcoVis)) {
@@ -115,6 +116,10 @@ namespace {
 			ImGui::SameLine();
 			if (ImGuiEx::CheckBox("Calamity Duration", &sCalamityDuration, TIcoVis)) {
 				ImUtil::ToggleFlag(ExtraSettings.iFlagsVis, ImGuiEx::StatusbarFlag_HideCalamityDuration, !sCalamityDuration);
+			}
+			ImGui::SameLine();
+			if (ImGuiEx::CheckBox("Tiny Protection Duration", &sCalamityDuration, TIcoVis)) {
+				ImUtil::ToggleFlag(ExtraSettings.iFlagsVis, ImGuiEx::StatusbarFlag_HideProtectDuration, !sProtectionDuration);
 			}
 		}
 	}
@@ -178,6 +183,7 @@ namespace {
 		bool ASOnTheEdge      	= (ExtraSettings.iFlagsAS & ImGuiEx::StatusbarASFlag_ASOnTheEdge);
 		bool ASVoreAbsorbing  	= (ExtraSettings.iFlagsAS & ImGuiEx::StatusbarASFlag_ASVoreBeingAbsorbed);
 		bool ASCalamityDuration = (ExtraSettings.iFlagsAS & ImGuiEx::StatusbarASFlag_ASCalamityDuration);
+		bool ASProtectionDuration = (ExtraSettings.iFlagsAS & ImGuiEx::StatusbarASFlag_ASProtectTinies);
 		ImUtil_Unique
 		{
 			if (ImGuiEx::CheckBox("Damage Reduction", &ASDamReduction, TIcoAlwaysVis)) {
@@ -211,6 +217,10 @@ namespace {
 			ImGui::SameLine();
 			if (ImGuiEx::CheckBox("Calamity Duration", &ASCalamityDuration, TIcoAlwaysVis)) {
 				ImUtil::ToggleFlag(ExtraSettings.iFlagsAS, ImGuiEx::StatusbarASFlag_ASCalamityDuration, ASCalamityDuration);
+			}
+			ImGui::SameLine();
+			if (ImGuiEx::CheckBox("Tiny Protection Duration", &ASProtectionDuration, TIcoAlwaysVis)) {
+				ImUtil::ToggleFlag(ExtraSettings.iFlagsAS, ImGuiEx::StatusbarASFlag_ASProtectTinies, ASProtectionDuration);
 			}
 		}
 	}

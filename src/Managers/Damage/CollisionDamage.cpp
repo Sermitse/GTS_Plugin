@@ -120,9 +120,11 @@ namespace GTS {
 
 		for (auto& otherActor : find_actors()) {
 			if (otherActor == actor) continue;
-
+			
 			bool HitDetected = HasCollided(actor, otherActor, world, CoordsToCheck, giantLocation, giantScale, SCALE_RATIO, maxFootDistance, maxCheckDistanceSq, sphereRadiusSq, toHavok);
-
+			if (HitDetected && DisallowSizeDamage(actor, otherActor)) {
+				continue;
+			}
 			// Calamity has larger hit range, but said range is used only for shrinking, it's NOT causing any damage and can't crush/kill
 			if (SupportCalamity && SMT) {
 				bool HitDetected_SMT = HasCollided(actor, otherActor, world, CoordsToCheck, giantLocation, giantScale, SCALE_RATIO, maxFootDistance_Calamity, maxCheckDistanceSq, sphereRadiusSq_Calamity, toHavok);
