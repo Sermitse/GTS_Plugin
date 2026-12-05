@@ -1400,13 +1400,12 @@ namespace GTS {
 		}
 	}
 
-	void Task_TrackSizeTask(Actor* giant, Actor* tiny, ShrinkToNothingSource source, bool check_ticks, float time_mult) { 
+	void Task_TrackSizeTask(Actor* giant, Actor* tiny, ShrinkToNothingSource source, bool check_ticks, float time_mult, float task_duration) { 
 		// A fail-safe task. The goal of it is to kill actor
 		// if half-life puts actor below shrink to nothing threshold, so we won't have < x0.01 actors
 		ActorHandle giantHandle = giant->CreateRefHandle();
 		ActorHandle tinyHandle = tiny->CreateRefHandle();
 		
-		float task_duration = 3.0f;
 		std::string name = std::format("STN_Check_{}_{}",  giant->formID, tiny->formID);
 		TaskManager::RunFor(name, task_duration, [=](auto& progressData) {
 			if (!giantHandle) {

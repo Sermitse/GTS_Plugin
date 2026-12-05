@@ -156,9 +156,9 @@ namespace GTS {
 			bool rumbling_feet = Runtime::HasPerkTeam(giant, Runtime::PERK.GTSPerkRumblingFeet);
 			bool perk = Runtime::HasPerkTeam(giant, Runtime::PERK.GTSPerkHighHeels);
 			if (rumbling_feet) {
-				value += 0.25f; // 25% bonus damage if we have lvl 65 perk
+				value += 0.10f; // 10% bonus damage if we have lvl 65 perk
 			} if (perk) {
-				value += 0.15f; // 15% bonus damage if we have High Heels perk
+				value += 0.05f; // 5% bonus damage if we have High Heels perk
 			}
 		}
 		return value;

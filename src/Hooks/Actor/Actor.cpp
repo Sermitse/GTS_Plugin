@@ -41,8 +41,12 @@ namespace {
 			if (FULL_CLAMP_SCALE > START_CLAMP_SCALE) {
 				t = (scale - START_CLAMP_SCALE) / (FULL_CLAMP_SCALE - START_CLAMP_SCALE);
 
-				if (calamityPower > 1.1f) { // Enforce Slow Calamity walk when in strong calamity mode
-					t = 0.325f * calamityPower;
+				if (calamityPower > 1.5f) { // Enforce Slow Calamity walk when in strong calamity mode
+					if (calamityPower >= 3.0f) {
+						t = 0.65f; // 65% slowdown
+					} else {
+						t = 0.5f; // Only 50%
+					}
 				}
 			}
 			else {

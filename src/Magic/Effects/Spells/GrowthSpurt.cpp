@@ -41,7 +41,7 @@ namespace {
 			basic += 0.50f;
 		}
 		if (Runtime::HasPerk(giant, Runtime::PERK.GTSPerkExtraGrowth2)) {
-			float perkbonus = 1.0f + ((GetGtsSkillLevel(giant) * 0.015f) + (giant->GetLevel() * 0.030f));
+			float perkbonus = 1.0f + ((GetGtsSkillLevel(giant) * 0.02f) + (giant->GetLevel() * 0.04f));
 			basic *= perkbonus;
 		}
 		return bonus + basic;
@@ -61,7 +61,17 @@ namespace {
 
 		bonus *= Get_Perk_Bonus(giant);
 		bonus *= get_natural_scale(giant, true);
-		return basic + bonus;
+
+		float kills = 1.0f;
+
+		if (Runtime::HasPerk(giant, Runtime::PERK.GTSPerkExtraGrowth2)) {
+			if (auto KillData = Persistent::GetKillCountData(giant)) {
+				kills = 1.0f + (KillData->iTotalKills * 0.002f);
+			}
+		}
+
+		float Limit = (basic + bonus) * kills;
+		return Limit;
 	}
 
 	void GrowthSpurt_RegenerateAttributes(Actor* caster) {

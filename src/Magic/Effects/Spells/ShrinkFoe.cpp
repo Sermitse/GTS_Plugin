@@ -178,7 +178,7 @@ namespace GTS {
 		}
 
 		if (!IsEssential(caster, target)) {
-			Task_TrackSizeTask(caster, target, ShrinkToNothingSource::Default, true, this->time_mult);
+			Task_TrackSizeTask(caster, target, ShrinkToNothingSource::Default, true, this->time_mult * 2.0f, 0.5f);
 			ResetMovementSlowdown(target);
 		}
 	}

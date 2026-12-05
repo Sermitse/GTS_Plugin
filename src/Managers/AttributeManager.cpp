@@ -23,10 +23,10 @@ namespace {
 		float power = speedCompensation * 1.0f * (smt * MovementSpeed);
 		
 		float calamity_speed = 1.0f;
-		if (GetCalamityPowerLevel(actor) > 1.5f) {
+		/*if (GetCalamityPowerLevel(actor) > 1.5f) {
 			float calamity = GetCalamityPowerLevel(actor);
-			calamity_speed = 1.0f - std::max(0.0f, calamity * 0.075f);
-		}
+			calamity_speed = 1.0f - std::max(0.0f, calamity * 0.05f);
+		}*/
 
 		return power * MovementDebuff * calamity_speed;
 	}
@@ -55,16 +55,16 @@ namespace {
 
 		// -- Normal Damage
 		if (Runtime::HasPerkTeam(actor, Runtime::PERK.GTSPerkCruelty)) {
-			ExpectedGlobalDamage += 0.15f/BalanceModeDiv;
+			ExpectedGlobalDamage += 0.10f/BalanceModeDiv;
 		}
 		if (Runtime::HasPerkTeam(actor, Runtime::PERK.GTSPerkRealCruelty)) {
-			ExpectedGlobalDamage += 0.35f/BalanceModeDiv;
+			ExpectedGlobalDamage += 0.15f/BalanceModeDiv;
 		}
 		if (IsGrowthSpurtActive(actor)) {
 			ExpectedGlobalDamage *= (1.0f + (0.35f/BalanceModeDiv));
 		}
 		if (Runtime::HasPerkTeam(actor, Runtime::PERK.GTSPerkMightOfGiants)) {
-			ExpectedGlobalDamage *= 1.15f; // +15% damage
+			ExpectedGlobalDamage *= 1.10f; // +10% damage
 		}
 
 		// -- Sprint Damage
