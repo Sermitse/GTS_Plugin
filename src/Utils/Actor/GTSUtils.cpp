@@ -461,6 +461,9 @@ namespace GTS {
 		auto data = Transient::GetActorData(giant);
 		if (data) {
 			float speed = data->PerkBonusSpeed;
+			if (GetCalamityPowerLevel(giant) > 1.5f) {
+				speed += (GetCalamityPowerLevelScaled(giant, 0.25f) - 1.0f); // Faster, more aggressive stomps in Tiny Calamity mode
+			}
 			if (speed > 1.0f) {
 				bool CanApply = AnimationVars::Action::IsStomping(giant) || AnimationVars::Action::IsFootGrinding(giant) || AnimationVars::Action::IsVoring(giant) || AnimationVars::Stomp::IsTrampling(giant);
 				if (CanApply) {

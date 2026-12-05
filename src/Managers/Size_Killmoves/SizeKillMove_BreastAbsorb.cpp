@@ -14,7 +14,7 @@ using namespace BreastAbsorbKillMove;
 namespace { 
     constexpr float kDegToRad = 3.14159265f / 180.0f;
 
-    bool IsAlternativeKillMove() {
+    bool IsThirdPersonKillMoveMode() {
         return Config::KillMove.bThirdPersonBreastKillMove;
     }
 }
@@ -35,7 +35,7 @@ namespace BreastAbsorbKillMove {
         const float eScale = std::max(VictimScale(_victim), S.MinAnchorScale);
         const RE::NiPoint3 headPos = AltLookTarget();
 
-        if (IsAlternativeKillMove()) {
+        if (IsThirdPersonKillMoveMode()) {
             
             const float t = std::clamp(_TimePassed / std::max(S.AltDuration, 0.001f), 0.0f, 1.0f);
             const float zoomIn = t * t * (3.0f - 2.0f * t);
@@ -100,13 +100,13 @@ namespace BreastAbsorbKillMove {
         _cam.cameraPos = GTS::SmoothTowards(_cam.cameraPos, EnemyAnchorPos(), dt, _settings.PositionSmoothHalflife); // camera stays glued to the same anchor near the enemy, smoothed to avoid jitter (see PositionSmoothHalflife)
 
         RE::NiPoint3 node;
-        if (IsAlternativeKillMove()) {
+        if (IsThirdPersonKillMoveMode()) { // Third Person Mode
             node = AltLookTarget(); // watch the victim
         } else {
             node = GiantNodeOrHeadPos();
         }
 
-        if (_cam.timer >= 0.25f && !IsAlternativeKillMove()) {
+        if (_cam.timer >= 0.25f && !IsThirdPersonKillMoveMode()) {
             if (_victim && _victim->GetAlpha() > 0.0f) {
                 _victim->SetAlpha(0.0f); // Hide vicitm
             }
@@ -148,7 +148,7 @@ namespace BreastAbsorbKillMove {
         float pullT = Clamp01(_cam.timer / std::max(_settings.postDeathTransitionTime, 1e-4f));
         RE::NiPoint3 blendedAnchor = Lerp(_cam.stageFromPos, EnemyAnchorPos(), Ease(pullT));
         _cam.cameraPos = GTS::SmoothTowards(_cam.cameraPos, blendedAnchor, dt, _settings.PositionSmoothHalflife);
-        RE::NiPoint3 node = IsAlternativeKillMove() ? AltLookTarget() : GiantNodeOrHeadPos();
+        RE::NiPoint3 node = IsThirdPersonKillMoveMode() ? AltLookTarget() : GiantNodeOrHeadPos();
 
         float bt = AdvanceBlend(_cam, dt);
         RE::NiMatrix3 liveTarget = BuildLookAt(_cam.cameraPos, node);
@@ -267,7 +267,7 @@ namespace GTS {
             return false;
         }
         
-        target = IsAlternativeKillMove() ? _victim->GetPosition() : _cam.cameraPos;
+        target = IsThirdPersonKillMoveMode() ? _victim->GetPosition() : _cam.cameraPos;
         return true;
     }
 }

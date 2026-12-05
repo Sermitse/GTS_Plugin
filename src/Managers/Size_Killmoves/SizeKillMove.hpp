@@ -69,6 +69,6 @@ namespace GTS {
     void StartKillmove(RE::Actor* giant, RE::Actor* enemy, RE::NiAVObject* lookNode, DamageSource Cause, KillMoveParameters params);
     void StartKillmove(RE::Actor* giant, RE::Actor* enemy, std::vector<RE::NiAVObject*> lookNodes, KillMoveParameters params);
     RE::NiPoint3 NodeOrHeadPos();
-    bool UpdateKillMove();
+    bool UpdateBodyKillMoves();
     void RecordStartingPosition();
 }

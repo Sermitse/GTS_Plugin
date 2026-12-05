@@ -24,6 +24,23 @@ using namespace GTS;
 
 namespace {
 	constexpr float BASE_CHECK_DISTANCE = 20.0f;
+	constexpr std::array<std::string_view, 2> THIGH_NODES  = { "NPC L Thigh [LThg]", "NPC R Thigh [RThg]" };
+	constexpr std::array<std::array<std::string_view, 2>, 2> BREAST_NODES = {{
+		{ "L Breast03",   "R Breast03"   },   
+		{ "NPC L Breast", "NPC R Breast" }    
+	}};
+
+	std::vector<NiPoint3> GetPairPoints(Actor* giant, const std::array<std::string_view, 2>& names) {
+		std::vector<NiPoint3> points;
+		for (auto name : names) {
+			auto node = find_node(giant, name);
+			if (!node) {
+				return {};
+			}
+			points.push_back(node->world.translate);
+		}
+		return points;
+	}
 
 	bool ObliterateCheck(Actor* giant, Actor* tiny, float sizeRatio, float damage) {
 		if (sizeRatio >= Overkills_Obliteration_Diff_Requirement && GetAV(tiny, ActorValue::kHealth) < damage * 0.5f) {
@@ -58,14 +75,6 @@ namespace {
 		return threshold;
 	}
 
-	void LaunchAtThighs(Actor* giant, float radius, float power) {
-		auto ThighL = find_node(giant, "NPC L Thigh [LThg]");
-		auto ThighR = find_node(giant, "NPC R Thigh [RThg]");
-		if (ThighL && ThighR) {
-			LaunchActor::LaunchAtNode(giant, radius, power, ThighL);
-			LaunchActor::LaunchAtNode(giant, radius, power, ThighR);
-		}
-	}
 	void LaunchAtCleavage(Actor* giant, float radius, float power) {
 		auto BreastL = find_node(giant, "NPC L Breast");
 		auto BreastR = find_node(giant, "NPC R Breast");
@@ -79,24 +88,13 @@ namespace {
 			LaunchActor::LaunchAtNode(giant, radius, power, BreastR);
 		}
 	}
-
-	void LaunchWithDistance(Actor* giant, Actor* otherActor, float min_radius, float distance, float maxDistance, float power) {
-		// Manually used with Hand Attacks. Goal of this function is to prevent launching if actor is inside the hand
-		if (min_radius > 0.0f && distance < min_radius) {
-			return;
-		}
-		if (AllowStagger(otherActor)) {
-			float force = GetForceFromDistance(distance, maxDistance);
-			LaunchActor::ApplyLaunchTo(giant, otherActor, force, power);
-		}
-	}
 }
 
 
 namespace GTS {
 
-	void LaunchActor::ApplyLaunchTo(Actor* giant, Actor* tiny, float force, float launch_power) {
-		GTS_PROFILE_SCOPE("LaunchActor: ApplyLaunchTo");
+	void LaunchActor::ApplyLaunchToActor(Actor* giant, Actor* tiny, float force, float launch_power) {
+		GTS_PROFILE_SCOPE("LaunchActor: ApplyLaunchToActor");
 		if (AnimationVars::Tiny::IsBeingShrunk(tiny)) {
 			return;
 		}
@@ -124,12 +122,14 @@ namespace GTS {
 		bool OwnsPerk = false;
 
 		if (TinyCalamityActive(giant)) {
-			if (GetCalamityPowerLevel(giant) > 1.5f) {
-				BaseDamage *= GetCalamityPowerLevel(giant, 4.5f);
-			}
 			launch_power *= 0.5f;
 			threshold = 0.92f / GetCalamityPowerLevelScaled(giant, 1.5f);
 			force += 0.02f;
+
+			if (GetCalamityPowerLevel(giant) > 1.5f) {
+				BaseDamage *= GetCalamityPowerLevel(giant, 0.5f);
+				launch_power *= 0.5f; // Reduce even more
+			}
 		}
 		float Adjustment = GetSizeFromBoundingBox(tiny);
 		
@@ -209,44 +209,48 @@ namespace GTS {
 		if (giant->IsPlayerRef() || IsTeammate(giant) || EffectsForEveryone(giant)) {
 			switch (kind) {
 				case FootEvent::Left: 
-					LaunchAtFoot(giant, radius, power, false);
+					LaunchAtCustomNode(giant, radius, power, LaunchSource::Foot, GetFootCoordinates(giant, false, true));
 				break;
 				case FootEvent::Right:
-					LaunchAtFoot(giant, radius, power, true);
+					LaunchAtCustomNode(giant, radius, power, LaunchSource::Foot, GetFootCoordinates(giant, true, true));
 				break;
-				case FootEvent::Butt: 
-					LaunchAtThighs(giant, radius, power);
+				case FootEvent::Butt:
+					LaunchAtCustomNode(giant, radius, power, LaunchSource::Normal, GetPairPoints(giant, THIGH_NODES));
 				break;
 				case FootEvent::Breasts:
-					LaunchAtCleavage(giant, radius, power);
+					for (const auto& pair : BREAST_NODES) {
+						if (auto points = GetPairPoints(giant, pair); !points.empty()) {
+							LaunchAtCustomNode(giant, radius, power, LaunchSource::Normal, points);
+							break;
+						}
+					}
 				break;
 			}
 		}
 	}
 
-
-	void LaunchActor::LaunchAtNode(Actor* giant, float radius, float power, std::string_view node) {
+	void LaunchActor::LaunchAtNode(Actor* giant, float radius, float power, std::string_view node, LaunchSource source) {
 		auto bone = find_node(giant, node);
 		if (bone) {
-			LaunchActor::LaunchAtCustomNode(giant, radius, 0.0f, power, bone);
+			LaunchActor::LaunchAtCustomNode(giant, radius, power, source, {bone->world.translate});
 		}
 	}
 
-	void LaunchActor::LaunchAtNode(Actor* giant, float radius, float power, NiAVObject* node) {
-		LaunchActor::LaunchAtCustomNode(giant, radius, 0.0f, power, node);
+	void LaunchActor::LaunchAtNode(Actor* giant, float radius, float power, NiAVObject* node, LaunchSource source) {
+		if (node) {
+			auto Coords = node->world.translate;
+			LaunchActor::LaunchAtCustomNode(giant, radius, power, source, {Coords});
+		}
 	}
 
-	void LaunchActor::LaunchAtCustomNode(Actor* giant, float radius, float min_radius, float power, NiAVObject* node) {
+	void LaunchActor::LaunchAtCustomNode(Actor* giant, float radius, float power, LaunchSource source, const std::vector<NiPoint3> Coords) {
 		GTS_PROFILE_SCOPE("LaunchActor: LaunchAtCustomNode");
+		if (!giant) {
+			return;
+		}
 		if (giant->IsPlayerRef() || IsTeammate(giant) || EffectsForEveryone(giant)) {
-			if (!node) {
-				return;
-			}
-			if (!giant) {
-				return;
-			}
-			
 			float giantScale = get_visual_scale(giant);
+			const float min_distance = Radius_Walk_Default * giantScale; // Enemies shouldn't be launched if they're in this radius
 
 			float LAUNCH_UP_THRESHOLD = GetActorRagdollThreshold(giant);
 			float STAGGER_THRESHOLD = Action_Stagger_MinSizeDiff;
@@ -255,119 +259,57 @@ namespace GTS {
 			float CalamityPower = GetCalamityPowerLevelScaled(giant, 5.0f);
 			float CalamityPower_Radius = GetCalamityPowerLevelScaled(giant, 1.8f);
 
+			const bool isFoot = source == LaunchSource::Foot;
+
 			if (TinyCalamityActive(giant)) {
 				STAGGER_THRESHOLD = 0.8f / CalamityPower;
 				LAUNCH_UP_THRESHOLD /= CalamityPower;
 				radius *= 1.5f * CalamityPower_Radius;
 			}
 
-			NiPoint3 point = node->world.translate;
+			radius *= GetHighHeelsBonusDamage(giant, true);
 
-			float maxDistance = BASE_CHECK_DISTANCE * radius * giantScale;
-			
-			if (DebugDraw::CanDraw(giant, DebugDraw::DrawTarget::kAnyGTS)) {
-				DebugDraw::DrawSphere(glm::vec3(point.x, point.y, point.z), maxDistance, 600, {0.0f, 0.0f, 1.0f, 1.0f});
-			}
-			
-			std::vector<NiPoint3> LaunchObjectPoints = {point};
+			float maxFootDistance = BASE_CHECK_DISTANCE * radius * giantScale;
 
-			NiPoint3 giantLocation = giant->GetPosition();
+			float HH = HighHeelManager::GetHHOffset(giant).Length();
 
-			bool IsFoot = (node->name == "NPC R Foot [Rft ]" || node->name == "NPC L Foot [Lft ]");
-
-			PushObjectsUpwards(giant, LaunchObjectPoints, maxDistance, power, IsFoot);
-			const bool Calamity = TinyCalamityActive(giant);
-
-			for (auto otherActor: find_actors()) {
-				if (otherActor != giant) {
-					if (DisallowSizeDamage(giant, otherActor)) {
-						continue;
+			if (!Coords.empty()) {
+				if (DebugDraw::CanDraw(giant, DebugDraw::DrawTarget::kAnyGTS)) {
+					for (NiPoint3 footPoints : Coords) {
+						footPoints.z -= HH;
+						DebugDraw::DrawSphere(glm::vec3(footPoints.x, footPoints.y, footPoints.z), maxFootDistance, 600, {0.0f, 0.0f, 1.0f, 1.0f});
 					}
-					float tinyScale = get_visual_scale(otherActor);
-					if (giantScale / tinyScale > STAGGER_THRESHOLD) {
-						NiPoint3 actorLocation = otherActor->GetPosition();
-						float distance = (point - actorLocation).Length();
+				}
 
-						const bool canStagger = (giantScale / tinyScale > STAGGER_THRESHOLD);
-						const bool canRagdoll = (giantScale / tinyScale > LAUNCH_UP_THRESHOLD);
-
-						if (distance <= maxDistance) {
-							if (AllowStagger(otherActor)) {
-								if (!(Calamity || CalamityPower > 1.5f) && canRagdoll) { // Never ragdoll in weak Calamity
-									LaunchWithDistance(giant, otherActor, min_radius, distance, maxDistance, power);
-									// min_radius prevents Launch from happening if Actor is inside specific radius of collider
-								} else if (canStagger || Calamity) {
-									StaggerOrRagdoll(giant, otherActor); // Stagger instead of launching, ragdolls are buggy at small sizes
-								}
-							}
+				PushObjectsUpwards(giant, Coords, maxFootDistance, power, isFoot);
+				const bool Calamity = TinyCalamityActive(giant);
+				for (auto otherActor: find_actors()) {
+					if (otherActor != giant) {
+						if (DisallowSizeDamage(giant, otherActor)) {
+							continue;
 						}
-					}
-				}
-			}
-		}
-	}
-
-	void LaunchActor::LaunchAtFoot(Actor* giant, float radius, float power, bool right_foot) {
-		GTS_PROFILE_SCOPE("LaunchActor: LaunchAtFoot");
-		if (!giant) {
-			return;
-		}
-		float giantScale = get_visual_scale(giant);
-		const float min_distance = Radius_Walk_Default * giantScale; // Enemies shouldn't be launched if they're in this radius
-
-		float LAUNCH_UP_THRESHOLD = GetActorRagdollThreshold(giant);
-		float STAGGER_THRESHOLD = Action_Stagger_MinSizeDiff;
-		
-		power *= CharState_GetLaunchPowerModifier(giant);
-		float CalamityPower = GetCalamityPowerLevelScaled(giant, 5.0f);
-		float CalamityPower_Radius = GetCalamityPowerLevelScaled(giant, 1.8f);
-
-		if (TinyCalamityActive(giant)) {
-			STAGGER_THRESHOLD = 0.8f / CalamityPower;
-			LAUNCH_UP_THRESHOLD /= CalamityPower;
-			radius *= 1.5f * CalamityPower_Radius;
-		}
-
-		radius *= GetHighHeelsBonusDamage(giant, true);
-
-		float maxFootDistance = BASE_CHECK_DISTANCE * radius * giantScale;
-
-		std::vector<NiPoint3> CoordsToCheck = GetFootCoordinates(giant, right_foot, false);
-		float HH = HighHeelManager::GetHHOffset(giant).Length();
-
-		if (!CoordsToCheck.empty()) {
-			if (DebugDraw::CanDraw(giant, DebugDraw::DrawTarget::kAnyGTS)) {
-				for (NiPoint3 footPoints : CoordsToCheck) {
-					footPoints.z -= HH;
-					DebugDraw::DrawSphere(glm::vec3(footPoints.x, footPoints.y, footPoints.z), maxFootDistance, 600, {0.0f, 0.0f, 1.0f, 1.0f});
-				}
-			}
-
-			PushObjectsUpwards(giant, CoordsToCheck, maxFootDistance, power, true);
-			const bool Calamity = TinyCalamityActive(giant);
-			for (auto otherActor: find_actors()) {
-				if (otherActor != giant) {
-					if (DisallowSizeDamage(giant, otherActor)) {
-						continue;
-					}
-					float tinyScale = get_visual_scale(otherActor);
-					if (giantScale / tinyScale > STAGGER_THRESHOLD) {
-						NiPoint3 actorLocation = otherActor->GetPosition();
-						for (auto point: CoordsToCheck) {
-							point.z -= HH;
-							float distance = (point - actorLocation).Length();
-							
-							const bool canStagger = (giantScale / tinyScale > STAGGER_THRESHOLD);
-							const bool canRagdoll = (giantScale / tinyScale > LAUNCH_UP_THRESHOLD);
-							
-							if (distance <= maxFootDistance && distance > min_distance) {
-								if (AllowStagger(otherActor)) {
-									if ((!Calamity || CalamityPower > 1.5f) && canRagdoll) { // Never ragdoll in weak Calamity
-										float force = GetForceFromDistance(distance, maxFootDistance);
-										ApplyLaunchTo(giant, otherActor, force, power);
-									} else if (canStagger || Calamity) {
-										StaggerOrRagdoll(giant, otherActor); // Stagger instead of launching, ragdolls are buggy at small sizes
-									} 
+						float tinyScale = get_visual_scale(otherActor);
+						if (giantScale / tinyScale > STAGGER_THRESHOLD) {
+							NiPoint3 actorLocation = otherActor->GetPosition();
+							for (auto point: Coords) {
+								if (isFoot) {
+									point.z -= HH;
+								}
+								float distance = (point - actorLocation).Length();
+								
+								const bool canStagger = (giantScale / tinyScale > STAGGER_THRESHOLD);
+								const bool canRagdoll = (giantScale / tinyScale > LAUNCH_UP_THRESHOLD);
+								
+								if (distance <= maxFootDistance && distance > min_distance) {
+									if (AllowStagger(otherActor)) {
+										const bool canCalamityRagdoll = CalamityPower > 1.5f && (AnimationVars::General::IsGTSBusy(giant) || AnimationVars::Other::IsJumping(giant));
+										if ((!Calamity || canCalamityRagdoll) && canRagdoll) { // Never ragdoll in weak Calamity
+											float force = GetForceFromDistance(distance, maxFootDistance);
+											ApplyLaunchToActor(giant, otherActor, force, power);
+										} else if (canStagger || Calamity) {
+											StaggerOrRagdoll(giant, otherActor); // Stagger instead of launching, ragdolls are buggy at small sizes
+										} 
+									}
 								}
 							}
 						}

@@ -1,6 +1,11 @@
 #pragma once
 
 namespace GTS {
+	enum class LaunchSource {
+		Foot,
+		Normal
+	};
+
 	enum class AimZone { 
 		None, 
 		Close, 

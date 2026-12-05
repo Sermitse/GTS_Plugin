@@ -96,7 +96,6 @@ namespace GTS {
 
 		GTS_PROFILE_SCOPE("CameraManager: CameraUpdate");
 		CameraState* CurrentState = this->GetCameraState();
-		RecordKillMoveCameraPositions();
 		if (SmoothCam::Enabled()) {
 			if (auto TPState = reinterpret_cast<ThirdPersonCameraState*>(GetCameraStateTP())) {
 				if ((TPState == &this->CamStateFootL ||
@@ -191,7 +190,7 @@ namespace GTS {
 			offset += this->SpringSmoothOffset.value;
 			this->SpringSmoothScale.target = scale;
 
-			if (UpdatingAnyKillMove()) {} 
+			if (IsInAnyGTSKillMove()) {} // KillMoveHelper.cpp handles it instead
 			else if (CurrentState->PermitCameraTransforms()) { // Apply camera scale and offset
 				ComputeAndApplyFinalCameraTransforms(this->SpringSmoothScale.value, offset, playerLocalOffset);
 			}

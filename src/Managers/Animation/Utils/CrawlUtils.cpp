@@ -67,7 +67,7 @@ namespace GTS {
 		float smt = 1.0f;
 		float minimal_scale = 1.5f;
 
-		LaunchActor::LaunchAtCustomNode(actor, launch_dist, damage_dist, multiplier, node); // Launch actors
+		LaunchActor::LaunchAtCustomNode(actor, launch_dist, multiplier, LaunchSource::Normal, {node->world.translate}); // Launch actors
 		// Order matters here since we don't want to make it even stronger during SMT, so that's why SMT check is after this function
 		
 		if (TinyCalamityActive(actor)) {

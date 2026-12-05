@@ -25,7 +25,7 @@ namespace Hooks {
 							if (actor->IsPlayerRef()) {
 								float scale = get_visual_scale(actor);
 								if (TinyCalamityActive(actor)) {
-									scale *= 2.0f;
+									scale *= 2.0f * GetCalamityPowerLevel(actor);
 								}
 								if (scale > 1.75f) {
 									//log::info("Disabling sounds for {}", actor->GetDisplayFullName());

@@ -15,6 +15,7 @@
 #include "Managers/Animation/Controllers/VoreController.hpp"
 #include "Managers/Animation/Grab.hpp"
 #include "Managers/Animation/Utils/CooldownManager.hpp"
+#include "Managers/Size_Killmoves/KillmoveUpdate.hpp"
 #include "Managers/AttributeManager.hpp"
 #include "Managers/Audio/Footstep.hpp"
 #include "Managers/CameraManager.hpp"
@@ -99,6 +100,7 @@ namespace GTS {
 		EventDispatcher::AddListener(&ConfigModHandler::GetSingleton());
 		EventDispatcher::AddListener(&MorphManager::GetSingleton());
 		EventDispatcher::AddListener(&DynamicCollisionManager::GetSingleton());
+		EventDispatcher::AddListener(&KillmoveUpdate::GetSingleton());          // Handles Killmove camera management
 
 		logger::info("Managers Registered");
 	}

@@ -44,15 +44,16 @@ namespace {
 				float level = GetGtsSkillLevel(caster) - 85.0f;
 				float extra = std::clamp(level, 0.0f, 15.0f) * 2.0f;
 				Effect->duration += extra;
-				// up to +30 seconds
+				// up to +30 seconds to base duration
 			}
 		}
 	}
 
 	void CapCasterSize(Actor* caster, float CasterScale, bool ShouldRun) {
+		float sizeLimit = 1.5f - (GetCalamityPowerLevelScaled(caster, 0.15f) - 1.0f);
 		if (CasterScale < 1.0f) {
 			set_target_scale(caster, 1.0f);
-		} else if (CasterScale > 1.5f) {
+		} else if (CasterScale > sizeLimit) {
 			update_target_scale(caster, -0.0300f * GetCalamityPowerLevelScaled(caster, 2.0f), SizeEffectType::kNeutral);
 			if (ShouldRun && caster->IsPlayerRef()) {
 				Notify("Im getting too big, it becomes hard to handle such power.");
@@ -79,7 +80,7 @@ namespace GTS {
 				//Because we check it too early for it to be True (magicEffect didn't start yet)
 				CalamityLevel = TranData->TinyCalamity_PowerLevel;
 			}
-			float dur_Penalty = std::lerp(1.0f, 0.33f, (CalamityLevel - 1.0f) / 2.0f);
+			float dur_Penalty = 1.0f; // std::lerp(1.0f, 0.33f, (CalamityLevel - 1.0f) / 2.0f);
 
 			if (CalamityLevel > 1.01f) {
 				GetActiveEffect()->duration *= (dur_Penalty) + (Config::Advanced.bEndlessCalamity ? 999999.0f : 0.0f);
@@ -108,10 +109,10 @@ namespace GTS {
 			if (CalamityLevel > 1.5f) {
 				Notify(CalamityLevel < 2.1f ? TinyCalamity_Word2 : TinyCalamity_Word3);
 				if (CalamityLevel >= 3.0f && get_target_scale(caster) < 1.5f) {
-					set_target_scale(caster, 1.5f);
+					set_target_scale(caster, 1.35f);
 				} 
 				else if (CalamityLevel < 3.0f && get_target_scale(caster) < 1.25f) {
-					set_target_scale(caster, 1.25f);
+					set_target_scale(caster, 1.15f);
 				} 
 			}
 		}

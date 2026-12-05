@@ -53,26 +53,6 @@ namespace {
 			}
 		});
 	}
-
-	void RunAudioTask(const ObjectRefHandle& dropboxHandle, Actor* actor) {
-		std::string taskname_sound = std::format("DropboxAudio {}", actor->formID);
-		TaskManager::RunFor(taskname_sound, 6, [=](auto& progressData) {
-			if (!dropboxHandle) {
-				return false;
-			}
-			auto dropboxPtr = dropboxHandle.get().get();
-			if (!dropboxPtr->Is3DLoaded()) {
-				return true; // retry
-			}
-			auto dropbox3D = dropboxPtr->GetCurrent3D();
-			if (!dropbox3D) {
-				return true; // Retry next frame
-			} else {
-				Runtime::PlaySound(Runtime::SNDR.GTSSoundCrushDefault, dropboxPtr, 1.0f, 1.0f);
-				return false;
-			}
-		});
-	}
 }
 
 namespace GTS {
@@ -241,9 +221,6 @@ namespace GTS {
 
 		ObjectRefHandle dropboxHandle = dropbox->CreateRefHandle();
 
-		if (Cause == DamageSource::Overkill) { // Play audio that won't disappear if source of loot transfer is Overkill
-			RunAudioTask(dropboxHandle, actor); // play sound
-		}
 		if (dropboxHandle) {
 			float scale_up = std::clamp(Scale, 0.10f, 1.0f);
 			TotalPos.z += (200.0f - (200.0f * scale_up)); // move it a bit upwards

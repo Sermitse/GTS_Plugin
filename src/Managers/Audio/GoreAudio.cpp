@@ -25,54 +25,10 @@ namespace {
             tranData->CrushSound_Calc_CrushedTinies += 1;
         }
     }
-
-    void PlaySingleCrushSound(Actor* giant, NiAVObject* node, int crushed, float size, float frequency) {
-        for (int i = 0; i < crushed; i++) {
-            if (node) {
-                Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootSingle8x, 1.0f, node, frequency);
-            } else {
-                Runtime::PlaySound(Runtime::SNDR.GTSSoundCrushFootSingle8x, giant, 1.0f, frequency);
-            }
-        }
-    }
-
-     void PlaySingleCrushSound_OnTiny(Actor* tiny, int crushed, float frequency) {
-        for (int i = 0; i < crushed; i++) {
-            Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootSingle8x, tiny, 1.0f, "", frequency);
-        }
-    }
-
-    void PlayMultiCrushSound(Actor* giant, NiAVObject* node, int crushed, float size, float frequency) {
-        if (node) {
-            Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootMulti3x8x, 1.0f, node, frequency);
-        } else {
-            Runtime::PlaySound(Runtime::SNDR.GTSSoundCrushFootMulti3x8x, giant, 1.0f, frequency);
-        }
-    }
-
-    void PlayMultiCrushSound_OnTiny(Actor* tiny, int crushed, float frequency) {
-        Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootMulti3x8x, tiny, 1.0f, "", frequency);
-    }
-
-    void PlayDefaultSound(Actor* giant, NiAVObject* node, int crushed, float frequency) {
-        for (int i = 0; i < crushed; i++) {
-            if (node) {
-                Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushDefault, 1.0f, node, frequency);
-            } else {
-                Runtime::PlaySound(Runtime::SNDR.GTSSoundCrushDefault, giant, 1.0f, frequency);
-            }
-        }
-    }
-
-    void PlayDefaultSound_OnTiny(Actor* tiny, int crushed, float frequency) {
-        for (int i = 0; i < crushed; i++) {
-            Runtime::PlaySoundAtNode_Detached(Runtime::SNDR.GTSSoundCrushDefault, tiny, 1.0f, "", frequency);
-        }
-    }
 }
 
 namespace GTS {
-    void PlayCrushSoundOnTiny(Actor* giant, Actor* tiny, bool StrongSound, float TinyScale) {
+    void PlayCrushSoundOnTiny(Actor* giant, Actor* tiny, bool StrongSound, float TinyScale, int extraCrushed) {
         float giantess_scale = get_visual_scale(giant);
         // Later will be used to determine which exact sounds to play from possible size sets
 
@@ -87,7 +43,7 @@ namespace GTS {
             }
             auto Giant = giantHandle.get().get();
             auto Tiny = giantHandle.get().get();
-            int Crushed = GetCrushedCount(Giant);
+            int Crushed = GetCrushedCount(Giant) + extraCrushed;
 
             PlayMatchingSound(Giant, Tiny->Get3D(), StrongSound, Crushed, giantess_scale, TinyScale);
 
@@ -143,6 +99,50 @@ namespace GTS {
             }
         } else {
             PlayDefaultSound_OnTiny(tiny, crushed, Frequency);
+        }
+    }
+
+    void PlaySingleCrushSound(Actor* giant, NiAVObject* node, int crushed, float size, float frequency) {
+        for (int i = 0; i < crushed; i++) {
+            if (node) {
+                Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootSingle8x, 1.0f, node, frequency);
+            } else {
+                Runtime::PlaySound(Runtime::SNDR.GTSSoundCrushFootSingle8x, giant, 1.0f, frequency);
+            }
+        }
+    }
+
+     void PlaySingleCrushSound_OnTiny(Actor* tiny, int crushed, float frequency) {
+        for (int i = 0; i < crushed; i++) {
+            Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootSingle8x, tiny, 1.0f, "", frequency);
+        }
+    }
+
+    void PlayMultiCrushSound(Actor* giant, NiAVObject* node, int crushed, float size, float frequency) {
+        if (node) {
+            Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootMulti3x8x, 1.0f, node, frequency);
+        } else {
+            Runtime::PlaySound(Runtime::SNDR.GTSSoundCrushFootMulti3x8x, giant, 1.0f, frequency);
+        }
+    }
+
+    void PlayMultiCrushSound_OnTiny(Actor* tiny, int crushed, float frequency) {
+        Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootMulti3x8x, tiny, 1.0f, "", frequency);
+    }
+
+    void PlayDefaultSound(Actor* giant, NiAVObject* node, int crushed, float frequency) {
+        for (int i = 0; i < crushed; i++) {
+            if (node) {
+                Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushDefault, 1.0f, node, frequency);
+            } else {
+                Runtime::PlaySound(Runtime::SNDR.GTSSoundCrushDefault, giant, 1.0f, frequency);
+            }
+        }
+    }
+
+    void PlayDefaultSound_OnTiny(Actor* tiny, int crushed, float frequency) {
+        for (int i = 0; i < crushed; i++) {
+            Runtime::PlaySoundAtNode_Detached(Runtime::SNDR.GTSSoundCrushDefault, tiny, 1.0f, "", frequency);
         }
     }
 }

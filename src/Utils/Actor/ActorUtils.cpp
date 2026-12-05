@@ -612,7 +612,7 @@ namespace GTS {
 								if (TinyCalamityActive(a_source)) {
 									launch_power *= 6.0f;
 								}
-								LaunchActor::ApplyLaunchTo(a_source, otherActor, 1.0f, launch_power);
+								LaunchActor::ApplyLaunchToActor(a_source, otherActor, 1.0f, launch_power);
 							}
 						}
 					}

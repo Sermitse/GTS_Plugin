@@ -5,7 +5,7 @@ namespace GTS {
     //-----------------------------------------Camera Rumble power settings
     constexpr float Rumble_Walk_FootWalk                         = 0.735f; // Used for vanilla anims such as walking, running, sprinting
 
-    constexpr float Rumble_Jump_JumpLand                         = 1.6f; // Used when player jump lands
+    constexpr float Rumble_Jump_JumpLand                         = 2.6f; // Used when player jump lands
     constexpr float Rumble_Jump_MassiveJump                      = 2.6f; // Used when player jumps and scale is >= x3.0
 
     ////////////////////////////////////////////////////

@@ -24,11 +24,9 @@ namespace {
 			if (isAllowed && !isDowned) {
 				const float size = std::max(get_visual_scale(a_actor), 1.0f);
 				float reduction = original * (1.0f / size);
-				logger::info("Reducing healing effect: {}, value pre: {}, value post: {}, size: {}", a_actor->GetDisplayFullName(), original, reduction, size);
 				return reduction;
 			}
 		} else if (original < 0.0f) {
-			logger::info("Original is < 0: {}", original);
 		}
 		
 		return original;

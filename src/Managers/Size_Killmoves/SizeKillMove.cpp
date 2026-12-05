@@ -323,7 +323,7 @@ namespace GTS {
         return HeadPos();
     }
 
-    bool UpdateKillMove() {
+    bool UpdateBodyKillMoves() {
         if (_state == SizeKillMoveState::None) {
             return false;
         }

@@ -78,7 +78,7 @@ namespace GTS {
     void TryKillMove(Actor* giant, const AimOutcome& aim, KillMoveParameters params);
     void RecordKillMoveCameraPositions();
     void ResetKillMoveCameraTracking();
-    bool UpdatingAnyKillMove();
+    void UpdateAllKillMoves();
 
     bool IsInAnyGTSKillMove();
     bool isInConfiguringMode();

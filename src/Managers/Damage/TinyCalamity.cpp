@@ -139,6 +139,7 @@ namespace GTS {
             float threshold = 0.25f;
             float level_bonus = std::clamp(GetGtsSkillLevel(giant) - 70.0f, 0.0f, 0.30f);
             threshold += level_bonus;
+            threshold *= GetCalamityPowerLevelScaled(giant, 0.5f);
 
             float duration = 0.35f;
 

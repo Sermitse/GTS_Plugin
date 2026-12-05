@@ -513,7 +513,9 @@ namespace GTS {
 			smt_power *= 2.0f;
 			smt_radius *= 1.25f;
 		}
-		LaunchActor::LaunchAtCustomNode(giant, radius * smt_radius, 0.0f, power * smt_power, node);
+		if (node) {
+			LaunchActor::LaunchAtCustomNode(giant, radius * smt_radius, power * smt_power, LaunchSource::Normal, {node->world.translate});
+		}
 	}
 
 	void GrabStaminaDrain(Actor* giant, Actor* tiny, float sizedifference) {

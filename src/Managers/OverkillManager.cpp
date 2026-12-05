@@ -1,4 +1,5 @@
 #include "Managers/OverkillManager.hpp"
+#include "Managers/Audio/GoreAudio.hpp"
 
 #include "Config/Config.hpp"
 
@@ -26,6 +27,11 @@ namespace {
                     SpawnParticle(tiny, 1.20f, "GTS/Damage/ShrinkOrCrush.nif", NiMatrix3(), root->world.translate, currentSize * 12.5f, 7, root);
                 }
             }
+
+			if (!IsMechanical(tiny)) {
+				PlayCrushSoundOnTiny(giant, tiny, true, get_corrected_scale(tiny), 2);
+			} 
+
             Runtime::PlayImpactEffect(tiny, Runtime::IDTS.GTSBloodSprayImpactSet, "NPC Root [Root]", RE::NiPoint3{0, 0, -1}, 512, false, true);
             Runtime::CreateExplosion(tiny, get_visual_scale(tiny) * 0.5f, Runtime::EXPL.GTSExplosionBlood);
         }
@@ -58,6 +64,7 @@ namespace GTS {
 				data.state = OverkillState::Overkilling;
 			} else if (data.state == OverkillState::Overkilling) {
 				if (data.delay.ShouldRun()) {
+					PlayGoreEffects(tiny, giant); 
                     if (tiny->Is3DLoaded() && !tiny->IsDead()) {
 						DecreaseShoutCooldown(giant);
                         KillActor(giant, tiny);
@@ -68,7 +75,7 @@ namespace GTS {
                     ActorHandle giantHandle = giant->CreateRefHandle();
                     ActorHandle tinyHandle = tiny->CreateRefHandle();
 
-                    PlayGoreEffects(tiny, giant);    
+                       
                     MoveItems(giantHandle, tinyHandle, tiny->formID, DamageSource::Overkill);
                     ReportDeath(giant, tiny, DamageSource::Overkill);
 

@@ -345,7 +345,11 @@ namespace GTS {
 
         SetCameraNearFarPlanes(scale);
         UpdatePlayerCamera(finalPos);
-        UpdateNiCamera(finalPos);
+
+        if (auto ni = GetNiCamera()) {
+            ni->world = camera->cameraRoot->world * ni->local;
+            UpdateWorld2ScreetMat(ni);
+        }
 
         return true;
     }
@@ -413,14 +417,12 @@ namespace GTS {
         }
     }
     
-    bool UpdatingAnyKillMove() {
-        bool KillMove = UpdateKillMove();
-        bool Calamity = UpdateCalamityKillMove();
-        bool WrathfulCalamity = UpdateWrathfulCalamityKillMove();
-        bool BreastSuffocate = UpdateBreastSuffocateKillMove();
-        bool BreastAbsorb = UpdateBreastAbsorbKillMove();
-        bool InKillMove = KillMove || Calamity || WrathfulCalamity || BreastSuffocate || BreastAbsorb;
-        return InKillMove;
+    void UpdateAllKillMoves() {
+        UpdateBodyKillMoves();
+        UpdateCalamityKillMove();
+        UpdateWrathfulCalamityKillMove();
+        UpdateBreastSuffocateKillMove();
+        UpdateBreastAbsorbKillMove();
     }
     bool IsInAnyGTSKillMove() {
         const bool BreastAbsorb     = BreastAbsorbKillMove::_state != BreastAbsorbKillMove::BreastAbsorbPOVState::None;
