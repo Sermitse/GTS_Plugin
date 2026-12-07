@@ -26,7 +26,7 @@ namespace GTS {
 
         switch (Type) {
             case LaunchType::Actor_Towards:     multiplier = 6.00f;     limit = 1500.0f;    break;
-            case LaunchType::Actor_Launch:      multiplier = 6.00f;     limit = 1250.0f;    break;
+            case LaunchType::Actor_Launch:      multiplier = 6.00f;     limit = 125.0f;    break;
             case LaunchType::Object_Towards:    multiplier = 6.00f;     limit = 15.0f;      break;
             case LaunchType::Object_Launch:     multiplier = 3.00f;     limit = 10.0f;      break;
             default:                            multiplier = 3.00f;     limit = 20.0f;      break;

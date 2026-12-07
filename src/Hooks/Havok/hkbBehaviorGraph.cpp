@@ -37,9 +37,11 @@ namespace Hooks {
 						for (auto& graph : animGraphManager->graphs) {
 							if (graph) {
 								if (a_this == graph->behaviorGraph) {
-									float multi = Animation_GetSpeedCorrection(actor);
-									Perk_ApplyAccelerationPerk(actor, anim_speed);
-									anim_speed *= multi;
+									if (!IsinRagdollState(actor)) {
+										float multi = Animation_GetSpeedCorrection(actor);
+										Perk_ApplyAccelerationPerk(actor, anim_speed);
+										anim_speed *= multi;
+									}
 								}
 							}
 						}

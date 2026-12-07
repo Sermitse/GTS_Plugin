@@ -97,7 +97,7 @@ namespace GTS {
     constexpr float Rumble_Misc_TearClothes                         = 3.5f;
     constexpr float Rumble_Misc_TearAllClothes                      = 5.5f;
 
-    constexpr float Rumble_Misc_EnableTinyProtection                = 3.8f;
+    constexpr float Rumble_Misc_EnableTinyProtection                = 3.0f;
     constexpr float Rumble_Misc_FailTinyProtection                  = 6.2f;
 
     constexpr float Rumble_GrowthSpurt_Shrink                       = 0.75f;

@@ -80,12 +80,12 @@ namespace GTS {
 				//Because we check it too early for it to be True (magicEffect didn't start yet)
 				CalamityLevel = TranData->TinyCalamity_PowerLevel;
 			}
-			float dur_Penalty = 1.0f; // std::lerp(1.0f, 0.33f, (CalamityLevel - 1.0f) / 2.0f);
+			float dur_Penalty = 1.0f;
 
 			if (CalamityLevel > 1.01f) {
 				GetActiveEffect()->duration *= (dur_Penalty) + (Config::Advanced.bEndlessCalamity ? 999999.0f : 0.0f);
 			}
-			Cprint("Calamity Level: {}", CalamityLevel);
+
 			RecordTinyCalamity(caster, GetActiveEffect()->elapsedSeconds, GetActiveEffect()->duration, true);
 			if (caster->IsPlayerRef() && !Persistent::MSGSeenTinyCamity.value) {
 				PrintMessageBox(TinyCalamityMessage);

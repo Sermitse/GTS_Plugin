@@ -144,8 +144,8 @@ namespace {
 				std::string name_com = std::format("BreakProtect_{}", a_actor->formID);
 				std::string name_root = std::format("BreakProtect_Root_{}", a_actor->formID);
 
-				Rumbling::Once(name_com, a_actor, Rumble_Misc_FailTinyProtection, 0.20f, "NPC COM [COM ]", 0.0f);
-				Rumbling::Once(name_root, a_actor, Rumble_Misc_FailTinyProtection, 0.20f, "NPC Root [Root]", 0.0f);
+				Rumbling::Once(name_com, a_actor, Rumble_Misc_FailTinyProtection, 0.05f, "NPC COM [COM ]", 0.0f);
+				Rumbling::Once(name_root, a_actor, Rumble_Misc_FailTinyProtection, 0.05f, "NPC Root [Root]", 0.0f);
 
 				SpawnParticle(a_actor, 6.00f, "GTS/Effects/TinyCalamity.nif", NiMatrix3(), position, scale * 3.4f, 7, nullptr); // Spawn it
 			}
@@ -354,10 +354,6 @@ namespace GTS {
 		if (transient) {
 			if (transient->ProtectionEnabled == false) {
 				return false;
-			}
-			bool Human = IsHuman(a_target);
-			if (!Human) {
-				return false; // Count non humans as always hostile
 			}
 			bool Hostile = IsHostile(a_source, a_target);
 			return transient->ProtectionEnabled && !Hostile;
@@ -920,8 +916,15 @@ namespace GTS {
 
 	void LaunchImmunityTask(Actor* giant) {
 		auto transient = Transient::GetActorData(giant);
+		bool needsForceCancel = false;
 		if (transient) {
-			if (!transient->ProtectionEnabled) Notify("Tiny Protection Started: allies are safe from your steps");
+			if (!transient->ProtectionEnabled) {
+				if (giant->IsPlayerRef()) {
+					Notify("Tiny Protection Started: allies are safe from your steps");
+				}
+			} else {
+				needsForceCancel = true;
+			}
 			transient->ProtectionEnabled = true;
 		}
 
@@ -930,8 +933,8 @@ namespace GTS {
 
 		TaskManager::Cancel(name); // Stop old task if it's been running
 
-		Rumbling::Once(name, giant, Rumble_Misc_EnableTinyProtection, 0.20f, "NPC COM [COM ]", 0.0f);
-		Rumbling::Once(name_1, giant, Rumble_Misc_EnableTinyProtection, 0.20f, "NPC Root [Root]", 0.0f);
+		Rumbling::Once(name, giant, Rumble_Misc_EnableTinyProtection, 0.05f, "NPC COM [COM ]", 0.0f);
+		Rumbling::Once(name_1, giant, Rumble_Misc_EnableTinyProtection, 0.05f, "NPC Root [Root]", 0.0f);
 
 		double Start = Time::WorldTimeElapsed();
 		ActorHandle gianthandle = giant->CreateRefHandle();
@@ -943,7 +946,7 @@ namespace GTS {
 			auto giantref = gianthandle.get().get();
 			auto data = Transient::GetActorData(giantref);
 
-			if (Utils_ManageTinyProtection(giantref, false)) {
+			if (Utils_ManageTinyProtection(giantref, needsForceCancel)) {
 				TinyProtection::UpdateProtectionEstimate(giantref, data);
 				return true; // Have enough stamina ? Disallow to check further
 			}

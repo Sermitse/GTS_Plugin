@@ -64,7 +64,7 @@ namespace Hooks {
 							AnimationVars::Crawl::IsHandStomping(actor) || 
 							AnimationVars::Crawl::IsHandStompingStrong(actor));
 
-						if (ShouldDisable) {
+						if (ShouldDisable || IsinRagdollState(actor)) {
 							result = false;
 						}
 					}

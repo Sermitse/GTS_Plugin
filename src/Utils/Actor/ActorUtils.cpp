@@ -658,6 +658,15 @@ namespace GTS {
 		ActorHandle gianthandle = a_source->CreateRefHandle();
 		std::string taskname = std::format("PushOther_{}", a_target->formID);
 		PushActorAway(a_source, a_target, 1.0f);
+
+		a_power /= get_scale_difference(a_source, a_target, SizeType::VisualScale, false, false);
+		a_power *= std::max(0.1f, get_visual_scale(a_source));
+
+		if (TinyCalamityActive(a_source)) {
+			a_power *= GetCalamityPowerLevelScaled(a_source, 0.5f);
+			a_power *= 1.5f;
+		}
+
 		TaskManager::Run(taskname, [=](auto& update) {
 			if (!gianthandle) {
 				return false;
