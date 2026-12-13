@@ -16,7 +16,7 @@ namespace GTS {
 	void ForceFollowerAnimation(Actor* giant, FollowerAnimType Type);
 	void Vore_AttachToRightHandTask(Actor* giant, Actor* tiny);
 
-	void UpdateFriendlyHugs(Actor* giant, Actor* tiny, bool force);
+	void UpdateFriendlyHugs(Actor* giant, Actor* tiny);
 
 	bool Vore_ShouldAttachToRHand(Actor* giant, Actor* tiny);
 

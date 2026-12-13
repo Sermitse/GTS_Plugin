@@ -442,7 +442,7 @@ namespace {
 			} else {
 				AnimationManager::StartAnim("Huggies_Shrink", player);
 				AnimationManager::StartAnim("Huggies_Shrink_Victim", huggedActor);
-				UpdateFriendlyHugs(player, huggedActor, true);
+				UpdateFriendlyHugs(player, huggedActor);
 			}
 		}
 	}
@@ -488,7 +488,7 @@ namespace GTS {
 		ActorHandle gianthandle = giant->CreateRefHandle();
 		ActorHandle tinyhandle = tiny->CreateRefHandle();
 
-		UpdateFriendlyHugs(giant, tiny, true);
+		UpdateFriendlyHugs(giant, tiny);
 
 		constexpr float duration = 2.0f;
 		TaskManager::RunFor(name, duration, [=](auto& progressData) {

@@ -35,7 +35,7 @@ namespace {
 		if (tiny) {
 			EnableCollisions(tiny);
 			SetBeingHeld(tiny, false);
-			UpdateFriendlyHugs(giant, tiny, true); // set GTS_IsFollower (tiny) and GTS_HuggingTeammate (GTS) bools to false
+			UpdateFriendlyHugs(giant, tiny); // set GTS_IsFollower (tiny) and GTS_HuggingTeammate (GTS) bools to false
 			Anims_FixAnimationDesync(giant, tiny, true); // reset anim speed override so .dll won't use it
 		}
 		SetSneaking(giant, false, 0);

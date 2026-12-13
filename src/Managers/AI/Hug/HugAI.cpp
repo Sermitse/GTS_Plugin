@@ -167,7 +167,7 @@ namespace {
 
 			const bool IsDead = PreyActor->IsDead() || PerformerActor->IsDead();
 			const bool IsBusy = AnimationVars::Hug::IsHugCrushing(PerformerActor) || AnimationVars::Hug::IsHugHealing(PerformerActor);
-			const bool GentleAnim = IsTeammate(PreyActor) || PreyActor->IsPlayerRef();
+			const bool GentleAnim = !IsHostile(PerformerActor, PreyActor) || IsTeammate(PreyActor) || PreyActor->IsPlayerRef();
 
 			if (!HugShrink::GetHuggiesActor(PerformerActor) || IsRagdolled(PerformerActor)) {
 				if (!GentleAnim) {
@@ -181,7 +181,7 @@ namespace {
 
 			if (TransientData->ActionTimer.ShouldRun() && !IsBusy && !IsDead && !ShouldStop) {
 
-				UpdateFriendlyHugs(PerformerActor, PreyActor, !GentleAnim);
+				UpdateFriendlyHugs(PerformerActor, PreyActor);
 				const bool Teammate = (IsTeammate(PerformerActor) && (IsTeammate(PreyActor) || PreyActor->IsPlayerRef()));
 				//Reduce if folllower or player
 
@@ -218,7 +218,7 @@ namespace {
 			}
 
 			if (ShouldStop) {
-				UpdateFriendlyHugs(PerformerActor, PreyActor, !GentleAnim);
+				UpdateFriendlyHugs(PerformerActor, PreyActor);
 				AbortHugAnimation(PerformerActor, PreyActor);
 			}
 

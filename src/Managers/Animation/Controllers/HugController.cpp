@@ -273,7 +273,7 @@ namespace GTS {
 			DamageAV(pred, ActorValue::kMagicka, 225 * Perk_GetCostReduction(pred));
 		}
 
-		UpdateFriendlyHugs(pred, prey, false);
+		UpdateFriendlyHugs(pred, prey);
 		RecordSneakState(pred, prey); // Helps to determine which hugs to play: normal or crawl ones
 		RecordSneaking(pred); // store previous sneak value, used to fix missing footstep sounds in sneak later
 		DisarmActor(pred);

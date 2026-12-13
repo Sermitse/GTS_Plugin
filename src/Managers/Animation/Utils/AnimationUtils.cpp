@@ -51,6 +51,39 @@ namespace {
 		}
 	}
 
+	void QueueHugAnimVarsReset(Actor* giant, Actor* tiny, bool nonHostileTeammate) {
+		std::string name = std::format("ResetHugs_{}", giant->formID);
+		ActorHandle gianthandle = giant->CreateRefHandle();
+		ActorHandle tinyhandle = tiny->CreateRefHandle();
+		double Start = Time::WorldTimeElapsed();
+
+		TaskManager::Run(name, [=](auto& progressData) {
+			if (!gianthandle) {
+				return false;
+			}
+			if (!tinyhandle) {
+				return false;
+			}
+			auto giantref = gianthandle.get().get();
+			auto tinyref = tinyhandle.get().get();
+			double Finish = Time::WorldTimeElapsed();
+			double timepassed = Finish - Start;
+
+			if (timepassed > 0.5) {
+				if (!AnimationVars::Hug::IsHugging(giantref)) {
+					AnimationVars::General::SetIsFollower(tinyref, nonHostileTeammate);
+					AnimationVars::Hug::SetIsHuggingTeammate(giantref, nonHostileTeammate);
+					return false;
+				}
+				return true;
+			} else {
+				return true;
+			}
+			
+			return false;
+		});
+	}
+
 	float GetStaggerThreshold(DamageSource Cause) {
 		float StaggerThreshold = 1.0f;
 		if (Cause == DamageSource::HandSwipeRight || Cause == DamageSource::HandSwipeLeft) {
@@ -261,21 +294,19 @@ namespace GTS {
 		}
 	}
 
-	void UpdateFriendlyHugs(Actor* giant, Actor* tiny, bool force) {
+	void UpdateFriendlyHugs(Actor* giant, Actor* tiny) {
 		bool hostile = IsHostile(tiny, giant);
 		bool teammate = IsTeammate(tiny) || tiny->IsPlayerRef();
 		bool perk = Runtime::HasPerkTeam(giant, Runtime::PERK.GTSPerkHugsLovingEmbrace);
 
-		if (perk && !hostile && teammate && !force) {
-			AnimationVars::General::SetIsFollower(tiny, true);
-			AnimationVars::Hug::SetIsHuggingTeammate(giant, true);
-		} 
-		else {
-			AnimationVars::General::SetIsFollower(tiny, false);
-			AnimationVars::Hug::SetIsHuggingTeammate(giant, false);
-		}
+		bool nonHostileTeammate = (!hostile && teammate) || !hostile;
+
+		AnimationVars::General::SetIsFollower(tiny, nonHostileTeammate);
+		AnimationVars::Hug::SetIsHuggingTeammate(giant, nonHostileTeammate);
 		// This function determines the following:
 		// Should the Tiny play "willing" or "Unwilling" hug idle?
+		
+		QueueHugAnimVarsReset(giant, tiny, nonHostileTeammate); // We want to do it with delay because it gets called 2 times in a frame sometimes
 	}
 
 	void HugCrushOther(Actor* giant, Actor* tiny) {
@@ -373,7 +404,7 @@ namespace GTS {
 				logger::info("Rough release");
 			}
 			if (!no_reset) {
-				UpdateFriendlyHugs(giant, tiny, true); // set GTS_IsFollower (tiny) and GTS_HuggingTeammate (GTS) bools to false
+				UpdateFriendlyHugs(giant, tiny); // set GTS_IsFollower (tiny) and GTS_HuggingTeammate (GTS) bools to false
 			}
 		}
 		HugShrink::Release(giant);
@@ -434,7 +465,7 @@ namespace GTS {
     }
 
 	void StartHealingAnimation(Actor* giant, Actor* tiny) {
-		UpdateFriendlyHugs(giant, tiny, false);
+		UpdateFriendlyHugs(giant, tiny);
 		AnimationManager::StartAnim("Huggies_Heal", giant);
 
 		if (IsFemale(tiny)) {

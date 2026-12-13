@@ -12,9 +12,15 @@ struct SDTAAlteration {
 	std::vector<float> pos;
 };
 
+// SDTA can vanish from the loaded model shortly after equip, so remember the last good value
+struct CachedHH {
+	RE::FormID shoe = 0;
+	NiPoint3 offset{};
+};
+
+static std::unordered_map<RE::FormID, CachedHH> cache; // key: actor
+
 namespace {
-
-
 	bool DisableHighHeels(Actor* actor) {
 		bool disable = (
 			AnimationManager::HHDisabled(actor) || !Config::General.bEnableHighHeels ||
@@ -171,8 +177,6 @@ namespace GTS {
 		}
 	}
 
-
-
 	void HighHeelManager::UpdateHHOffset(Actor* actor) {
 		GTS_PROFILE_SCOPE("HHMgr: UpdateHHOffset");
 		auto models = GetModelsForSlot(actor, BGSBipedObjectForm::BipedObjectSlot::kFeet);
@@ -320,12 +324,42 @@ namespace GTS {
 			});
 		}
 
+		if (auto wornShoe = actor->GetWornArmor(BGSBipedObjectForm::BipedObjectSlot::kFeet)) { 
+			// Sometimes Equip gets called 2 times with Z = 10 and Z = 0, so we cache best result
+			auto& cached = cache[actor->formID];
+
+			if (result.Length() > 1e-4f) {
+				cached = { wornShoe->GetFormID(), result };
+			} else if (cached.shoe == wornShoe->GetFormID()) {
+				result = cached.offset;
+			}
+		}
+
 		auto npcNodeScale = get_npcparentnode_scale(actor);
 		static auto& me = GetSingleton();
 		me.data.try_emplace(actor);
 		auto& hhData = me.data[actor];
 		hhData.lastBaseHHOffset = result * npcNodeScale;
 		hhData.InitialHeelHeight = result.z;
+
+		///////////////////DEBUG
+		// Sometimes Heels stop working for some reason, try to catch that
+		std::string modelNames;
+		for (auto model : models) {
+			if (model) {
+				modelNames += std::format("[{} {}] ", model->name.c_str(), static_cast<const void*>(model));
+			}
+		}
+
+		auto shoe = actor->GetWornArmor(BGSBipedObjectForm::BipedObjectSlot::kFeet);
+		std::string state = std::format("shoe={:08X}, models={}, z={}, npcScale={}, target={}",
+			shoe ? shoe->GetFormID() : 0, modelNames, result.z, npcNodeScale, hhData.multiplier.target);
+
+		static std::unordered_map<RE::FormID, std::string> lastState;
+		if (lastState[actor->formID] != state) {
+			lastState[actor->formID] = state;
+			logger::info("HH {:08X}: {}, multiplier={}", actor->formID, state, hhData.multiplier.value);
+		}
 	}
 
 

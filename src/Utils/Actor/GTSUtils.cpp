@@ -949,9 +949,13 @@ namespace GTS {
 			if (Utils_ManageTinyProtection(giantref, needsForceCancel)) {
 				TinyProtection::UpdateProtectionEstimate(giantref, data);
 				return true; // Have enough stamina ? Disallow to check further
-			}
+			} 
 			if (transient) {
-				if (transient->ProtectionEnabled) Notify("Tiny Protection Ended: out of staamina");
+				float sp = GetAV(giantref, ActorValue::kStamina);
+				std::string addToMsg = sp <= 1.0f ? "out of stamina" : "manually cancelled";
+				std::string message = "Tiny Protection Ended: " + addToMsg;
+
+				if (transient->ProtectionEnabled) Notify(message);
 				transient->ProtectionEnabled = false; // reset protection to default value
 				TinyProtection::ResetProtectionEstimate(data);
 			}

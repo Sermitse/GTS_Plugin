@@ -201,6 +201,7 @@ namespace GTS {
 		HitSteal,
 		EraseFromExistence,
 		Shockwave,
+		Stomped,
 	};
 
 	enum class GrowthAnimation {

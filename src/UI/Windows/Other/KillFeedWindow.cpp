@@ -269,6 +269,10 @@ namespace GTS {
 					DeathTypeStr = "Vored";
 					break;
 				}
+				case DeathType::kStomped: {
+					DeathTypeStr = "Stomped";
+					break;
+				}
 				//Generic "Killed"
 				default:
 				case DeathType::kVanillaHit:

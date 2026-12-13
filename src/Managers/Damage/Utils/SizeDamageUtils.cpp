@@ -165,14 +165,15 @@ namespace GTS {
 	}
 
 	void CrushCheck(Actor* giant, Actor* tiny, float size_difference, float crush_threshold, DamageSource Cause) {
-		bool CanBeCrushed = (GetAV(tiny, ActorValue::kHealth) <= 1.0f || tiny->IsDead());
+		bool isDead = (GetAV(tiny, ActorValue::kHealth) <= 0.0f || tiny->IsDead());
 
 		if (GetCalamityPowerLevel(giant) > 2.0f) {
 			crush_threshold /= GetCalamityPowerLevelScaled(giant, 2.325f);
 		}
 
-		if (CanBeCrushed) {
-			if (size_difference > Action_Crush * crush_threshold && CrushManager::CanCrush(giant, tiny)) {
+		if (isDead) {
+			const bool pastCrushThreshold = size_difference > Action_Crush * crush_threshold;
+			if (pastCrushThreshold && CrushManager::CanCrush(giant, tiny)) {
 				if (!Config::General.bLessGore) {
 					if (!IsMechanical(tiny)) {
 						PlayCrushSoundOnTiny(giant, tiny, StrongGore(Cause), get_corrected_scale(tiny)); 
@@ -198,8 +199,10 @@ namespace GTS {
 
 				SetBetweenBreasts(tiny, false);
 				SetBeingHeld(tiny, false);
-
 				CrushManager::Crush(giant, tiny);
+				return;
+			} else if (!pastCrushThreshold && !CrushManager::AlreadyCrushed(tiny) && GetAV(tiny, ActorValue::kHealth) <= 0.0f) {
+				ReportDeath(giant, tiny, DamageSource::Stomped);
 			}
 		}
 	}

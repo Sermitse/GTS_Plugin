@@ -233,7 +233,7 @@ namespace ImGuiEx {
 			// --------------------------------- Highest Damage
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::Text("Highest Damage:");
+			ImGui::Text("Highest Size Damage:");
 			ImGui::TableSetColumnIndex(1);
 			ImGui::Text("%.1f", Data.fHighestDamage);
 			// --------------------------------- Max Size
