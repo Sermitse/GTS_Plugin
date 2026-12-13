@@ -75,13 +75,13 @@ namespace {
 	}
 
 	void GrowthSpurt_RegenerateAttributes(Actor* caster) {
-		float HpRegen = GetMaxAV(caster, ActorValue::kHealth) * 0.00020f;
+		float HpRegen = 2.0f;
 		
 		if (Runtime::HasPerk(caster, Runtime::PERK.GTSPerkGrowthAug2)) {
-			HpRegen *= 2.0f;
+			HpRegen += 3.0f;
 		}
 
-		caster->AsActorValueOwner()->RestoreActorValue(ACTOR_VALUE_MODIFIER::kDamage, ActorValue::kHealth, HpRegen * TimeScale());
+		caster->AsActorValueOwner()->RestoreActorValue(ACTOR_VALUE_MODIFIER::kDamage, ActorValue::kHealth, HpRegen * Time::WorldTimeDelta());
 	}
 }
 

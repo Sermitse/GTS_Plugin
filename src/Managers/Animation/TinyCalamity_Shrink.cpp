@@ -125,9 +125,9 @@ namespace {
 				float Calamity = GetCalamityPowerLevel(&data.giant);
 				bool CanOverpower = (GetAV(&data.giant, ActorValue::kHealth) * 1.75f * SizeDiff > GetAV(victim, ActorValue::kHealth)) 
 									|| RandomFloat(0.15f, 1.0f) >= GetHealthPercentage(victim);
-				bool CalamityCanTrigger = RandomFloat(0.0f, 1.0f) <= Calamity - 1.75f;
+				bool CalamityCanTrigger = Calamity >= 2.5f;
 
-				if (Calamity > 1.5f && CalamityCanTrigger && CanOverpower) {
+				if (CalamityCanTrigger && CanOverpower) {
 					PlayCrushSoundOnTiny(&data.giant, victim, false, get_corrected_scale(victim));
 					SpawnParticle(&data.giant, 4.60f, "GTS/Effects/Footstep.nif", NiMatrix3(), victim->GetPosition(), 12.0f * Calamity, 7, nullptr);
 					ReportDeath(&data.giant, victim, DamageSource::Overkill);

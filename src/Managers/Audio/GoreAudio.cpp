@@ -33,19 +33,19 @@ namespace GTS {
         // Later will be used to determine which exact sounds to play from possible size sets
 
         ModCrushedCount(giant, false); // Increase crush count by +1 (default is 0)
+        const auto Position = tiny->GetPosition();
 
         ActorHandle giantHandle = giant->CreateRefHandle();
-        std::string taskname = std::format("CrushAudio_{}", giant->formID);
+        std::string taskname = std::format("CrushAudio_AtPosition_{}", tiny->formID);
 
         TaskManager::RunOnce(taskname, [=](auto& update){ // Run check next frame
             if (!giantHandle) {
                 return;
             }
             auto Giant = giantHandle.get().get();
-            auto Tiny = giantHandle.get().get();
             int Crushed = GetCrushedCount(Giant) + extraCrushed;
 
-            PlayMatchingSound(Giant, Tiny->Get3D(), StrongSound, Crushed, giantess_scale, TinyScale);
+            PlayMatchingSound_AtPosition(StrongSound, Crushed, giantess_scale, TinyScale, Position);
 
             ModCrushedCount(Giant, true); // Reset the value
         });
@@ -87,18 +87,18 @@ namespace GTS {
         }
     }
 
-    void PlayMatchingSound_OnTiny(Actor* tiny, bool strong, int crushed, float size, float TinyScale) {
+    void PlayMatchingSound_AtPosition(bool strong, int crushed, float size, float TinyScale, NiPoint3 pos) {
         // Normally, sounds break when you crush a tiny and attempt to play a sound (Because we attach it to a tiny that gets erased)
         // This version attaches sounds to coordinates of a tiny instead, so sound can fully play without disappearing/being cut
         float Frequency = CalculateGorePitch(TinyScale);
         if (strong) {
             if (crushed < 3) {
-                PlaySingleCrushSound_OnTiny(tiny, crushed, Frequency);
+                PlaySingleCrushSound_AtPosition(crushed, Frequency, pos);
             } else {
-                PlayMultiCrushSound_OnTiny(tiny, crushed, Frequency);
+                PlayMultiCrushSound_AtPosition(crushed, Frequency, pos);
             }
         } else {
-            PlayDefaultSound_OnTiny(tiny, crushed, Frequency);
+            PlayDefaultSound_AtPosition(crushed, Frequency, pos);
         }
     }
 
@@ -112,9 +112,9 @@ namespace GTS {
         }
     }
 
-     void PlaySingleCrushSound_OnTiny(Actor* tiny, int crushed, float frequency) {
+    void PlaySingleCrushSound_AtPosition(int crushed, float frequency, NiPoint3 pos) {
         for (int i = 0; i < crushed; i++) {
-            Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootSingle8x, tiny, 1.0f, "", frequency);
+            Runtime::PlaySoundAtNode_Detached(Runtime::SNDR.GTSSoundCrushFootSingle8x, 1.0f, pos, frequency);
         }
     }
 
@@ -126,8 +126,8 @@ namespace GTS {
         }
     }
 
-    void PlayMultiCrushSound_OnTiny(Actor* tiny, int crushed, float frequency) {
-        Runtime::PlaySoundAtNode(Runtime::SNDR.GTSSoundCrushFootMulti3x8x, tiny, 1.0f, "", frequency);
+    void PlayMultiCrushSound_AtPosition(int crushed, float frequency, NiPoint3 pos) {
+        Runtime::PlaySoundAtNode_Detached(Runtime::SNDR.GTSSoundCrushFootMulti3x8x, 1.0f, pos, frequency);
     }
 
     void PlayDefaultSound(Actor* giant, NiAVObject* node, int crushed, float frequency) {
@@ -140,9 +140,9 @@ namespace GTS {
         }
     }
 
-    void PlayDefaultSound_OnTiny(Actor* tiny, int crushed, float frequency) {
+    void PlayDefaultSound_AtPosition(int crushed, float frequency, NiPoint3 pos) {
         for (int i = 0; i < crushed; i++) {
-            Runtime::PlaySoundAtNode_Detached(Runtime::SNDR.GTSSoundCrushDefault, tiny, 1.0f, "", frequency);
+            Runtime::PlaySoundAtNode_Detached(Runtime::SNDR.GTSSoundCrushDefault, 1.0f, pos, frequency);
         }
     }
 }

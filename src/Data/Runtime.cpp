@@ -3,6 +3,31 @@
 #include "Config/Config.hpp"
 
 namespace {
+	// Pool from nodes, used for attaching sounds to them, else it won't work properly
+	RE::NiNode* CreateStaticSoundNode(const RE::NiPoint3& a_pos) {
+		constexpr std::size_t PoolSize = 32;
+
+		// Never freed: max 32 nodes, reused in a ring
+		static auto* pool = new std::array<RE::NiPointer<RE::NiNode>, PoolSize>();
+		static std::size_t next = 0;
+		static std::mutex lock;
+
+		const std::scoped_lock guard(lock);
+
+		auto& node = (*pool)[next];
+		next = (next + 1) % PoolSize;
+
+		if (!node) {
+			node = RE::NiPointer<RE::NiNode>{ RE::NiNode::Create() };
+		}
+		if (!node) {
+			return nullptr;
+		}
+
+		node->local.translate = a_pos;
+		node->world.translate = a_pos;
+		return node.get();
+	}
 
 	bool CheckModLoaded(const std::string_view& a_name) {
 		logger::info("Dependency Checker: Checking for {}", a_name);
@@ -476,6 +501,10 @@ namespace GTS {
 		// Read the position now, while the actor and its 3D still exist
 		NiAVObject* node = find_node(a_actor, a_node);
 		NiPoint3 pos = node ? node->world.translate : a_actor->GetPosition();
+		PlaySoundAtPosImpl(GetSound(a_entry), pos, a_volume, a_frequency);
+	}
+
+	void Runtime::PlaySoundAtNode_Detached(const RuntimeData::RuntimeEntry<RE::BGSSoundDescriptorForm>& a_entry, const float& a_volume, const NiPoint3& pos, float a_frequency) {
 		PlaySoundAtPosImpl(GetSound(a_entry), pos, a_volume, a_frequency);
 	}
 
@@ -1103,7 +1132,11 @@ namespace GTS {
 
 		RE::BSSoundHandle soundHandle;
 		if (audioManager->BuildSoundDataFromDescriptor(soundHandle, a_soundDescriptor)) {
-			soundHandle.SetPosition(a_pos);   // fixed position, no SetObjectToFollow
+			soundHandle.SetPosition(a_pos);
+			auto node = CreateStaticSoundNode(a_pos);
+			if (node) {
+				soundHandle.SetObjectToFollow(node);
+			}
 			soundHandle.SetVolume(a_volume);
 			audioManager->SetSoundHandleFrequency(soundHandle.soundID, a_frequency);
 			soundHandle.Play();

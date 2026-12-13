@@ -45,6 +45,10 @@ namespace {
 	bool ObliterateCheck(Actor* giant, Actor* tiny, float sizeRatio, float damage) {
 		if (sizeRatio >= Overkills_Obliteration_Diff_Requirement && GetAV(tiny, ActorValue::kHealth) < damage * 0.5f) {
 			if (CrushManager::GetSingleton().CanCrush(giant, tiny)) {
+				if (!IsMechanical(tiny)) {
+					float scale = get_corrected_scale(tiny);
+					PlayCrushSoundOnTiny(giant, tiny, false, scale);
+				}
 				bool OnCooldown = IsActionOnCooldown(giant, CooldownSource::Emotion_Moan_Crush);
 				if (!OnCooldown) {
 					Task_FacialEmotionTask_Smile(giant, 1.25f, "ObliterateSmile", RandomFloat(0.0f, 0.7f));
@@ -52,10 +56,7 @@ namespace {
 					ApplyActionCooldown(giant, CooldownSource::Emotion_Moan_Crush);
 				}
 				
-				if (!IsMechanical(tiny)) {
-					float scale = get_corrected_scale(tiny);
-					PlayCrushSoundOnTiny(giant, tiny, false, scale);
-				}
+				
 
 				ReportDeath(giant, tiny, DamageSource::Shockwave, false);
 				CrushManager::Crush(giant, tiny);

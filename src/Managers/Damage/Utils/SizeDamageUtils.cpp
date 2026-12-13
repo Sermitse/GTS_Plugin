@@ -173,6 +173,12 @@ namespace GTS {
 
 		if (CanBeCrushed) {
 			if (size_difference > Action_Crush * crush_threshold && CrushManager::CanCrush(giant, tiny)) {
+				if (!Config::General.bLessGore) {
+					if (!IsMechanical(tiny)) {
+						PlayCrushSoundOnTiny(giant, tiny, StrongGore(Cause), get_corrected_scale(tiny)); 
+						 // Run Crush Sound task that will determine which exact type of crushing audio to play
+					} 
+				}
 				ModSizeExperience_Crush(giant, tiny, true);
 
 				if (!tiny->IsDead()) {
@@ -188,13 +194,7 @@ namespace GTS {
 
 				CrushBonuses(giant, tiny);
 				ReportDeath(giant, tiny, Cause);
-				if (!Config::General.bLessGore) {
-					auto node = find_node(giant, GetDeathNodeName(Cause));
-					if (!IsMechanical(tiny)) {
-						PlayCrushSoundOnTiny(giant, tiny, StrongGore(Cause), get_corrected_scale(tiny)); 
-						 // Run Crush Sound task that will determine which exact type of crushing audio to play
-					} 
-				}
+				
 
 				SetBetweenBreasts(tiny, false);
 				SetBeingHeld(tiny, false);

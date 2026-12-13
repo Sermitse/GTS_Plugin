@@ -67,6 +67,7 @@ namespace GTS {
 		static void PlaySoundAtNode_FallOff(const RuntimeData::RuntimeEntry<BGSSoundDescriptorForm>& a_entry, Actor* a_actor, const float& a_volume, const std::string_view& a_node, float a_falloff, float a_frequency = 1.0f);
 		static void PlaySoundAtNode_FallOff(const RuntimeData::RuntimeEntry<BGSSoundDescriptorForm>& a_entry, const float& a_volume, NiAVObject* a_node, float a_falloff, float a_frequency = 1.0f);
 		static void PlaySoundAtNode_Detached(const RuntimeData::RuntimeEntry<RE::BGSSoundDescriptorForm>& a_entry, Actor* a_actor, const float& a_volume, const std::string_view& a_node, float a_frequency);
+		static void PlaySoundAtNode_Detached(const RuntimeData::RuntimeEntry<RE::BGSSoundDescriptorForm>& a_entry, const float& a_volume, const NiPoint3& pos, float a_frequency);
 	    static void PlaySoundAtNode_FallOff_Detached(const RuntimeData::RuntimeEntry<RE::BGSSoundDescriptorForm>& a_entry, Actor* a_actor, const float& a_volume, const std::string_view& a_node, float a_falloff, float a_frequency);
 
 		//Helpers - Magic Effects
