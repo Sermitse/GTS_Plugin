@@ -731,8 +731,8 @@ namespace GTS {
 				RecordKill(giant, tiny, DeathType::kErasedFromExistence);
 				break;
 			}
-			case DamageSource::Stomped: {
-				RecordKill(giant, tiny, DeathType::kStomped);
+			case DamageSource::DefaultSizeKill: {
+				RecordKill(giant, tiny, DeathType::kDefaultSizeKill);
 				break;
 			}
 

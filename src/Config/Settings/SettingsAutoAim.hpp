@@ -88,11 +88,25 @@ struct SettingsAutoAim_t {
     float fAimAssistP_OffsetDistance_Breasts_Length = 100.0f;
     float fAimAssistP_Value_Breasts_BlendOffset = -0.25f;
 
+    //----------------------- Prone
+    float fAimAssist_Prone_Length = 165.0f;
+    float fAimAssist_Prone_Width = 190.0f;
+    float fAimAssist_Prone_BlendOffset = 0.0f;
+    float fAimAssist_Prone_ForwardOffset = 0.0f;
+    float fAimAssist_Prone_SideOffset = 245.0f;
+
     //----------------------- Auto-Aim settings
     float fAimAssistP_BackPenalty = 30.0f;
     float fAimAssistP_DeadPenalty = 50.0f;
     float fAimAssistP_AimMagnitudeMultiplier = 1.0f;
     float fAimAssistP_NoHitValueRandomRange = 0.25f;
+
+    //----------------------- Debug
+    bool bEnforceManualValues = false;
+    bool bForceUnderstomps = false;
+    bool bForceLeftAttacks = false;
+    float fForcedAutoAim_X = 0.0f;
+    float fForcedAutoAim_Y = 0.0f;
 
 };
 TOML_SERIALIZABLE(SettingsAutoAim_t);

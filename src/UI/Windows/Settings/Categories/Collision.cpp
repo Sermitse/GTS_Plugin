@@ -59,11 +59,11 @@ namespace GTS {
 
 				ImGuiEx::CheckBox("Enable Bone-Driven Collision Updates For Followers", &Config::Collision.bEnableBoneDrivenCollisionUpdatesFollowers, T0);
 				ImGuiEx::SliderF("Max Scale", &Config::Collision.fDynamicColliderMaxUpdateScale, 10.0f, 250.0f, TDMax, "%.2fx");
-				ImGuiEx::SliderF("Base Width", &Config::Collision.fBoneDrivenWidthMultBase, 0.5f, 3.0f, TWidth, "%.2fx");
-				ImGuiEx::SliderF("Sneaking Width", &Config::Collision.fBoneDrivenWidthMultSneaking, 0.5f, 3.0f, TWidth, "%.2fx");
-				ImGuiEx::SliderF("Crawling Width", &Config::Collision.fBoneDrivenWidthMultCrawling, 0.5f, 3.0f, TWidth, "%.2fx");
-				ImGuiEx::SliderF("Proning Width", &Config::Collision.fBoneDrivenWidthMultProning, 0.5f, 3.0f, TWidth, "%.2fx");
-				ImGuiEx::SliderF("Swimming Width", &Config::Collision.fBoneDrivenWidthMultSwimming, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Base Width", &Config::Collision.fMBoneDrivenWidthMultBase, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Sneaking Width", &Config::Collision.fMBoneDrivenWidthMultSneaking, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Crawling Width", &Config::Collision.fMBoneDrivenWidthMultCrawling, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Proning Width", &Config::Collision.fMBoneDrivenWidthMultProning, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Swimming Width", &Config::Collision.fMBoneDrivenWidthMultSwimming, 0.5f, 3.0f, TWidth, "%.2fx");
 
 				ImGui::Spacing();
 			}
@@ -92,11 +92,11 @@ namespace GTS {
 
 			if (ImGui::CollapsingHeader("Simple Collider", ImUtil::HeaderFlagsDefaultOpen)) {
 
-				ImGuiEx::SliderF("Base Width", &Config::Collision.fSimpleDrivenWidthMultBase, 0.5f, 3.0f, TWidth, "%.2fx");
-				ImGuiEx::SliderF("Sneaking Width", &Config::Collision.fSimpleDrivenWidthMultSneaking, 0.5f, 3.0f, TWidth, "%.2fx");
-				ImGuiEx::SliderF("Crawling Width", &Config::Collision.fSimpleDrivenWidthMultCrawling, 0.5f, 3.0f, TWidth, "%.2fx");
-				ImGuiEx::SliderF("Proning Width", &Config::Collision.fBoneDrivenWidthMultCrawling, 0.5f, 3.0f, TWidth, "%.2fx");
-				ImGuiEx::SliderF("Swimming Width", &Config::Collision.fBoneDrivenWidthMultSwimming, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Base Width", &Config::Collision.fMSimpleDrivenWidthMultBase, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Sneaking Width", &Config::Collision.fMSimpleDrivenWidthMultSneaking, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Crawling Width", &Config::Collision.fMSimpleDrivenWidthMultCrawling, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Proning Width", &Config::Collision.fMBoneDrivenWidthMultProning, 0.5f, 3.0f, TWidth, "%.2fx");
+				ImGuiEx::SliderF("Swimming Width", &Config::Collision.fMBoneDrivenWidthMultSwimming, 0.5f, 3.0f, TWidth, "%.2fx");
 
 				ImGuiEx::SliderF("Max Scale", &Config::Collision.fMSimpleDrivenColliderMaxScale, Config::Collision.fMSimpleDrivenColliderMinScale, 250.0f, TMax, "%.2fx");
 				ImGuiEx::SliderF("Min Scale", &Config::Collision.fMSimpleDrivenColliderMinScale, 0.05f, Config::Collision.fMSimpleDrivenColliderMaxScale, TMin, "%.2fx");

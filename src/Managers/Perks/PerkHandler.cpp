@@ -90,20 +90,35 @@ namespace {
                 Runtime::AddSpell(evt.actor, Runtime::SPEL.GTSSpellGrowthExpert);
             }
             if (evt.perk == Runtime::GetPerk(Runtime::PERK.GTSPerkTinyCalamity)) {
-                AddCalamityPerk();
+                const auto wop = Runtime::GetWordOfPower(Runtime::WOOP.GTSWordCatastrophe1);
+                if (wop) {
+                    if (!wop->GetKnown()) {
+                        AddCalamityPerk();
+                    }
+                }
             }
 
             if (evt.perk == Runtime::GetPerk(Runtime::PERK.GTSPerkCalamity_UnlockWOP1)) {
                 for (auto word: {Runtime::WOOP.GTSWordAb2, Runtime::WOOP.GTSWordCatastrophe2}) {
-                    Runtime::TeachWord(word);
-                    Runtime::UnlockWord(word);
+                    const auto wop = Runtime::GetWordOfPower(word);
+                    if (wop) {
+                        if (!wop->GetKnown()) {
+                            Runtime::TeachWord(word);
+                            Runtime::UnlockWord(word);
+                        }
+                    }
                 }
             }
 
             if (evt.perk == Runtime::GetPerk(Runtime::PERK.GTSPerkCalamity_UnlockWOP2)) {
                 for (auto word: {Runtime::WOOP.GTSWordAb3, Runtime::WOOP.GTSWordCatastrophe3}) {
-                    Runtime::TeachWord(word);
-                    Runtime::UnlockWord(word);
+                    const auto wop = Runtime::GetWordOfPower(word);
+                    if (wop) {
+                        if (!wop->GetKnown()) {
+                            Runtime::TeachWord(word);
+                            Runtime::UnlockWord(word);
+                        }
+                    }
                 }
             }
         }

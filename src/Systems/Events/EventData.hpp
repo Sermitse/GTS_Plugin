@@ -201,7 +201,7 @@ namespace GTS {
 		HitSteal,
 		EraseFromExistence,
 		Shockwave,
-		Stomped,
+		DefaultSizeKill,
 	};
 
 	enum class GrowthAnimation {
@@ -321,9 +321,12 @@ namespace GTS {
 		bool fixBlending 		= true; // Should be true for anims that have more than one hitzone. 
 		// Goal is to prevent Y blending from going into opposite direction (Left Stomp's -1 going into positives for example (such as 0.003, that breaks blending)
 		bool isSideBlend = false;
+		bool isLeftRoll = false; // Only for rolling
 		bool trackEnemy = false;
 		float shapeRange = 0.0f;
 		NiPoint3 startPos = NiPoint3();
+		int areaAlive = 0; // For Prone
+		int areaDead = 0;  // For Prone
 	};
 
 	struct AnimationBlendInfo {

@@ -20,6 +20,7 @@ namespace GTS {
 	bool AutoAim_Foot_Directional_FarStomp(Actor* giant, bool& left_foot, bool strong_stomp, AimAssistResult* out_result = nullptr);
 	bool AutoAim_IsSneakingOrCrawling(Actor* giant);
 	bool AutoAim_Miss_GetNextStompSide(Actor* giant, StompAimType type);
+	bool AutoAim_Prone_TryRoll(Actor* giant, AimAssistResult* out_result, bool left_roll);
 
 	void SetStompBlendValues(Actor* giant, float x, float y, std::string_view source = "Default", bool print = true);
 

@@ -91,6 +91,39 @@ namespace GTS {
 
         return bestVictim;
     }
+
+    RectTargetCount CountTargetsInRectangle(Actor* giant, const NiPoint3 origin, float width, float length) {
+        RectTargetCount count;
+
+        NiPoint3 rectOrigin = origin;
+        rectOrigin.z = 0.0f;
+
+        for (auto target : find_actors()) {
+            if (!target || target == giant) {
+                continue;
+            }
+
+            if (!IsHostile(giant, target) && IsTeammate(target) && Config::General.bProtectFollowers) {
+                continue;
+            }
+
+            NiPoint3 targetPos = target->GetPosition();
+            targetPos.z = 0.0f;
+
+            float forward;
+            float right;
+            GetRectangleCoordinates(giant, rectOrigin, targetPos, length, forward, right);
+
+            if (std::abs(forward) > length * 0.5f || std::abs(right) > width * 0.5f) {
+                continue;
+            }
+
+            const bool dead = target->IsDead() || GetAV(target, ActorValue::kHealth) <= 0.0f;
+            dead ? ++count.dead : ++count.alive;
+        }
+
+        return count;
+    }
     Actor* FindClosestTargetBetweenTwoPoints_Rhomb(Actor* giant, const NiPoint3 pointL, const NiPoint3 pointR, float maxSearchDistance, bool& leftFoot) {
         Actor* bestVictim = nullptr;
         float bestScore = FLT_MAX;

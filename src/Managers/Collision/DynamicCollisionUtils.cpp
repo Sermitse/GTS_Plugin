@@ -310,22 +310,22 @@ namespace GTS {
 	float GetVerticesWidthMult(Actor* a_actor, bool a_boneDriven) {
 
 		if (AnimationVars::Crawl::IsCrawling(a_actor)) {
-			return a_boneDriven ? Config::Collision.fBoneDrivenWidthMultCrawling : Config::Collision.fSimpleDrivenWidthMultCrawling;
+			return a_boneDriven ? Config::Collision.fMBoneDrivenWidthMultCrawling : Config::Collision.fMSimpleDrivenWidthMultCrawling;
 		}
 
 		if (AnimationVars::Prone::IsProne(a_actor) && a_boneDriven) {
-			return Config::Collision.fBoneDrivenWidthMultProning;
+			return Config::Collision.fMBoneDrivenWidthMultProning;
 		}
 
 		if (a_actor->IsSneaking()) {
-			return a_boneDriven ? Config::Collision.fBoneDrivenWidthMultSneaking : Config::Collision.fSimpleDrivenWidthMultSneaking;
+			return a_boneDriven ? Config::Collision.fMBoneDrivenWidthMultSneaking : Config::Collision.fMSimpleDrivenWidthMultSneaking;
 		}
 
 		if (a_actor->AsActorState()->IsSwimming()) {
-			return a_boneDriven ? Config::Collision.fBoneDrivenWidthMultSwimming : Config::Collision.fSimpleDrivenWidthMultSwimming;
+			return a_boneDriven ? Config::Collision.fMBoneDrivenWidthMultSwimming : Config::Collision.fMSimpleDrivenWidthMultSwimming;
 		}
 
-		return a_boneDriven ? Config::Collision.fBoneDrivenWidthMultBase : Config::Collision.fSimpleDrivenWidthMultBase;
+		return a_boneDriven ? Config::Collision.fMBoneDrivenWidthMultBase : Config::Collision.fMSimpleDrivenWidthMultBase;
 	}
 
 	// The game builds every character hull with hkConvexShapeDefaultRadius no matter how large the

@@ -33,18 +33,18 @@ struct SettingsCollision_t {
 	bool bDrawDebugShapes = false;
 	bool bDrawBumpers = false;
 
-	float fBoneDrivenWidthMultBase = 1.25f;
-    float fBoneDrivenWidthMultSwimming = 2.0f;
-	float fBoneDrivenWidthMultSneaking = 1.5f;
-	float fBoneDrivenWidthMultCrawling = 1.5f;
-	float fBoneDrivenWidthMultProning = 2.0f;
+	float fMBoneDrivenWidthMultBase = 1.0f;
+    float fMBoneDrivenWidthMultSwimming = 1.1f;
+	float fMBoneDrivenWidthMultSneaking = 1.0f;
+	float fMBoneDrivenWidthMultCrawling = 1.0f;
+	float fMBoneDrivenWidthMultProning = 1.0f;
 
 	float fMSimpleDrivenColliderMaxScale = 20.0f;
 	float fMSimpleDrivenColliderMinScale = 0.05f;
-    float fSimpleDrivenWidthMultBase = 1.25f;
-    float fSimpleDrivenWidthMultSwimming = 2.0f;
-    float fSimpleDrivenWidthMultSneaking = 1.5f;
-    float fSimpleDrivenWidthMultCrawling = 1.5f;
+    float fMSimpleDrivenWidthMultBase = 1.0f;
+    float fMSimpleDrivenWidthMultSwimming = 1.0f;
+    float fMSimpleDrivenWidthMultSneaking = 1.0f;
+    float fMSimpleDrivenWidthMultCrawling = 1.0f;
 	float fSimpleDrivenHeightMultSwimming = 0.25f;
 	float fSimpleDrivenHeightMultSneaking = 0.5f;
 	float fSimpleDrivenHeightMultCrawling = 0.4f;
@@ -54,7 +54,7 @@ struct SettingsCollision_t {
 
 	bool bScaleTraversal = true;
 	float fTraversalStepScaling = 1.0f;
-	float fTraversalMaxSlopeDegrees = 70.0f;
+	float fTraversalMaxSlopeDegrees = 45.0f;
 	float fTraversalSlopeRampScale = 5.0f;
 	float fTraversalMaxScale = 20.0f;
 

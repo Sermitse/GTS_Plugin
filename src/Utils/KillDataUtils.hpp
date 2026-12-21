@@ -38,7 +38,7 @@ namespace GTS {
 		kGrinded,
 
 		kProximity,
-		kStomped,
+		kDefaultSizeKill,
     	
 	};
 

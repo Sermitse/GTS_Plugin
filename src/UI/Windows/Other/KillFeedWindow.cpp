@@ -269,8 +269,8 @@ namespace GTS {
 					DeathTypeStr = "Vored";
 					break;
 				}
-				case DeathType::kStomped: {
-					DeathTypeStr = "Stomped";
+				case DeathType::kDefaultSizeKill: {
+					DeathTypeStr = "Size Killed";
 					break;
 				}
 				//Generic "Killed"

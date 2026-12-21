@@ -232,6 +232,10 @@ namespace {
 		bool Left = AutoAim_Miss_GetNextStompSide(player, StompAimType::T1);
 		bool UnderStomp = AutoAim_And_DetermineStompType(player, Left);
 
+		if (AnimationVars::Prone::IsProne(player)) {
+			UnderStomp = false; // We don't have Understomp anim in Prone state, so we force it to use non-Understomp 
+		}
+
 		const std::string_view StompType_R = UnderStomp ? "UnderStompRight" : "StompRight";
 		const std::string_view StompType_L = UnderStomp ? "UnderStompLeft" : "StompLeft";
 		DoStompOrUnderStomp(player, Left ? StompType_L : StompType_R);

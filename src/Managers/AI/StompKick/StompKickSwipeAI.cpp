@@ -122,7 +122,12 @@ namespace {
 	void Do_LightStomp(Actor* a_Performer, Actor* a_Prey) {
 		bool Left = AutoAim_Miss_GetNextStompSide(a_Performer, StompAimType::T1);
 		Utils_UpdateHighHeelBlend(a_Performer, false);
-		const bool UnderStomp = AutoAim_And_DetermineStompType(a_Performer, Left);
+		bool UnderStomp = AutoAim_And_DetermineStompType(a_Performer, Left);
+
+		if (AnimationVars::Prone::IsProne(a_Performer)) {
+			UnderStomp = false; // We don't have Understomp anim in Prone state, so we force it to use non-Understomp 
+		}
+
 		const std::string_view StompType_R = UnderStomp ? "UnderStompRight" : "StompRight";
 		const std::string_view StompType_L = UnderStomp ? "UnderStompLeft" : "StompLeft";
 

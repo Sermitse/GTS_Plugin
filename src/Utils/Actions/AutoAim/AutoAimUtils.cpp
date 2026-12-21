@@ -416,6 +416,61 @@ namespace GTS {
             return FinalizeAim(giant, left_foot, victim, params, out_result, Far_Stomp_Color);
         }
 
+        bool AutoAim_Prone_TryRoll(Actor* giant, AimAssistResult* out_result, bool left_roll) {
+            if (!giant) return false;
+            if (giant->IsPlayerRef() && IsFreeCameraEnabled()) return false;
+            
+            const float forward_offset = Config::AutoAim.fAimAssist_Prone_ForwardOffset * get_visual_scale(giant);
+            const float width = Config::AutoAim.fAimAssist_Prone_Width * get_visual_scale(giant);
+            const float length = Config::AutoAim.fAimAssist_Prone_Length * get_visual_scale(giant);
+            const float blend_offset = Config::AutoAim.fAimAssist_Prone_BlendOffset;
+            const float side_offset = Config::AutoAim.fAimAssist_Prone_SideOffset * get_visual_scale(giant);
+
+            NiPoint3 rollPos = GetPresetAimPosition(giant, left_roll, side_offset, forward_offset);
+
+            NiPoint3 origin, victimPos;
+            auto victim = FindAndDebugRectTarget(giant, rollPos, width, length, Breast_Color, origin, victimPos);
+            
+            if (!victim) return false; // No victim found
+
+            AnimationBlendInfo params;
+            params.blendOffset = blend_offset;
+            params.length = length;
+            params.width = width;
+
+            CalculateRectangleBlend(giant, origin, victimPos, params);
+            params.blendX = std::clamp(params.blendX * 1.1f, 0.0f, 1.0f); // Slightly stronger blend
+
+            if (!params.isInsideRectangle) return false;
+
+            if (Config::AutoAim.bDebugAutoAim) {
+                logger::info("Blend2D X:{} |  Victim:{}", params.blendX, victim->GetDisplayFullName());
+                logger::info("FinalDist: {}", params.finalDistance);
+                Cprint("Blend2D X:{} | Victim:{}", params.blendX, victim->GetDisplayFullName());
+            }
+
+            const auto areaCount = CountTargetsInRectangle(giant, rollPos, width, length);
+
+            if (out_result) {
+                out_result->hit = true;
+                out_result->alive = IsVictimAlive(victim); 
+                out_result->isLeftRoll = left_roll;
+                out_result->blend_x = params.blendX;
+                out_result->blend_y = params.blendY;
+                out_result->distance = params.finalDistance;
+                out_result->victim = victim;
+                out_result->victim_color = Breast_Color;
+                out_result->fixBlending = false; // We don't want to fix Y blending here. We have only one hit zone.
+                out_result->inPercent_Forward = params.inPercent_Forward;
+                out_result->inPercent_Side = params.inPercent_Side;
+                out_result->areaAlive = areaCount.alive;
+                out_result->areaDead = areaCount.dead;
+            } else {
+                SetStompBlendValues(giant, params.blendX, params.blendY, "Prone Roll");
+            }
+            return true;
+        }
+
         bool AutoAim_IsSneakingOrCrawling(Actor* giant) {
             return (giant->IsSneaking() || AnimationVars::Crawl::IsCrawling(giant));
         }

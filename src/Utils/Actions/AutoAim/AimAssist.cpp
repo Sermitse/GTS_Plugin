@@ -26,6 +26,27 @@ namespace {
             tranData->lastAimOutcome = outcome;
         }
     }
+
+    void OverrideAutoAim(Actor* giant, bool& left) {
+        float X = Config::AutoAim.fForcedAutoAim_X;
+        float Y = Config::AutoAim.fForcedAutoAim_Y;
+        left = Config::AutoAim.bForceLeftAttacks;
+        bool needsWarning = false;
+
+        if (left && Y > 0.0f) {
+            needsWarning = true;
+            Y *= -1.0f;
+        } else if (!left && Y < 0.0f) {
+            needsWarning = true;
+            Y *= -1.0f;
+        }
+
+        SetStompBlendValues(giant, X, Y, "DEBUG OVERRIDE", true);
+        if (needsWarning) { // We want to print it after debug message from SetStompBlendValues
+            auto Message = left ? "WARNING: LEFT ATTACK BUT Y > 0.0f, Y MULTIPLIED BY -1.0F" : "WARNING: NOT LEFT ATTACK BUT Y < 0.0f, Y MULTIPLIED BY -1.0F";
+            Cprint(Message);
+        }
+    }
     
 }
 
@@ -41,6 +62,22 @@ namespace Scan {
             return AimZone::Close;
         }
         return AimZone::None;
+    }
+
+    bool PreferRoll(const AimAttempt& a, const AimAttempt& b) { // For Prone roll
+        if (a.hit != b.hit) {
+            return a.hit;
+        }
+        if (!a.hit) {
+            return true;
+        }
+        if (a.result.areaAlive != b.result.areaAlive) {
+            return a.result.areaAlive > b.result.areaAlive;
+        }
+        if (a.result.areaDead != b.result.areaDead) {
+            return a.result.areaDead > b.result.areaDead;
+        }
+        return a.result.distance <= b.result.distance;
     }
 
     // Applies the blend values for whichever zone won and reports the outcome
@@ -96,7 +133,7 @@ namespace Scan {
     // Standing stomps: close = directional foot aim, far = far-stomp variant.
     // Killmove triggers off whichever zone wins.
     AimOutcome StandingBranchCheck(Actor* giant, bool strong_Attack, bool trample) {
-        if (giant->IsSneaking()) {
+        if (giant->IsSneaking() || AnimationVars::Prone::IsProne(giant)) {
             return {};
         }
 
@@ -117,7 +154,7 @@ namespace Scan {
     // light, close-zone hit.
     AimOutcome SneakBranchCheck(Actor* giant, bool strong) {
         const bool sneaking = giant->IsSneaking() && !AnimationVars::Crawl::IsCrawling(giant);
-        if (!sneaking) {
+        if (!sneaking || AnimationVars::Prone::IsProne(giant)) {
             return {};
         }
 
@@ -138,7 +175,7 @@ namespace Scan {
     // far = far hand-slam. This branch never triggers a killmove.
     AimOutcome CrawlBranchCheck(Actor* giant, bool strong) {
         const bool crawling = giant->IsSneaking() && AnimationVars::Crawl::IsCrawling(giant);
-        if (!crawling) {
+        if (!crawling || AnimationVars::Prone::IsProne(giant)) {
             return {};
         }
         auto close = strong
@@ -155,6 +192,30 @@ namespace Scan {
         AimOutcome outcome = ApplyBestAim(giant, close, farZone);
 
         return outcome;
+    }
+
+    AimOutcome ProneBranchCheck(Actor* giant) {
+        if (!AnimationVars::Prone::IsProne(giant)) {
+            return {};
+        }
+
+        auto Left = TryAim([&](bool& l, AimAssistResult& r) {
+            return AutoAim_Prone_TryRoll(giant, &r, true);
+        });
+        auto Right = TryAim([&](bool& l, AimAssistResult& r) {
+            return AutoAim_Prone_TryRoll(giant, &r, false);
+        });
+
+        Left.left = Left.result.isLeftRoll;
+        Right.left = Right.result.isLeftRoll;
+
+        // Side with most enemies wins
+        const AimAttempt& best = PreferRoll(Right, Left) ? Right : Left;
+
+        AimAttempt none;
+        none.hit = false;
+
+        return ApplyBestAim(giant, best, none);
     }
 }
 
@@ -173,6 +234,7 @@ namespace GTS {
         if (giant->IsPlayerRef() && IsFreeCameraEnabled()) {
             return false;
         }
+        
         const bool managedByConfig = Config::AutoAim.bPreventFarStomps;
         const bool onCooldown = IsActionOnCooldown(giant, CooldownSource::Misc_AutoAim_Cooldown); // Another layer of fixing this bs
         // Some key-binds fight other key-binds, so Tap E overrides Hold E as soon as you release E, overriding Blend we got, messing aim result
@@ -180,9 +242,16 @@ namespace GTS {
             
             ClearKillMoveData(giant);
             ApplyActionCooldown(giant, CooldownSource::Misc_AutoAim_Cooldown);
+
+            if (Config::AutoAim.bEnforceManualValues) {
+                OverrideAutoAim(giant, left);
+                return Config::AutoAim.bForceUnderstomps;
+            }
+
             AimOutcome outcome = Scan::StandingBranchCheck(giant, strong_Attack, trample);
             if (!outcome.hit) outcome = Scan::SneakBranchCheck(giant, strong_Attack);
             if (!outcome.hit) outcome = Scan::CrawlBranchCheck(giant, strong_Attack);
+            if (!outcome.hit) outcome = Scan::ProneBranchCheck(giant);
             if (outcome.hit && outcome.victim) {    
                 AutoAimTask_TrackTinyTask(giant, outcome.victim, outcome);
                 HighlightVictim(giant, outcome.victim, outcome);

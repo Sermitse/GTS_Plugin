@@ -110,6 +110,15 @@ namespace {
         ImGui::Spacing();
     }
 
+    void DrawProneSettings() {
+        PSString T0 = "";
+        ImGuiEx::SliderF("Length", &GTS::Config::AutoAim.fAimAssist_Prone_Length, 0.0f, 300.0f, T0, "%.2f");
+        ImGuiEx::SliderF("Width", &GTS::Config::AutoAim.fAimAssist_Prone_Width, 0.0f, 500.0f, T0, "%.2f");
+        ImGuiEx::SliderF("Blend Offset", &GTS::Config::AutoAim.fAimAssist_Prone_BlendOffset, 0.0f, 100.0f, T0, "%.2f");
+        ImGuiEx::SliderF("Side Offset", &GTS::Config::AutoAim.fAimAssist_Prone_SideOffset, -300.0f, 300.0f, T0, "%.2f");
+        ImGuiEx::SliderF("Forward Offset", &GTS::Config::AutoAim.fAimAssist_Prone_ForwardOffset, -100.0f, 100.0f, T0, "%.2f");
+    }
+
     void DrawKickSettings() {
         PSString THelp = "Kick is a type of size-action that can hit a lot of enemies at once\n"
         "[Standing] Type of kick performed when character isn't sneaking of crawling\n"
@@ -194,6 +203,7 @@ namespace GTS {
                 "[Sneak] Butt Slam",
                 "[Breast] Slam",
                 "[Kicks]",
+                "[Prone]",
 			}
         );
         if (ImGuiEx::BeginCollapsingTabHeader(ActionHeader_Foot)) {
@@ -206,6 +216,7 @@ namespace GTS {
                 case 4: DrawSneakButtSlamSettings();        break;
                 case 5: DrawBreastSlamSettings();           break;
                 case 6: DrawKickSettings();                 break;
+                case 7: DrawProneSettings();                break;
 				default:                              	    break;
             }
         }
@@ -239,6 +250,27 @@ namespace GTS {
                 ImGuiEx::SliderF("Dead Target Penalty", &Config::AutoAim.fAimAssistP_DeadPenalty, 0.01f, 100.0f, T1, "%.2f");
                 ImGuiEx::SliderF("Auto-Aim Blend Multiplier", &Config::AutoAim.fAimAssistP_AimMagnitudeMultiplier, 1.0f, 1.5f, T3, "%.2fx");
                 ImGuiEx::SliderF("Blend Randomization on Miss", &Config::AutoAim.fAimAssistP_NoHitValueRandomRange, 0.0f, 1.0f, T4, "%.2fx");
+                ImGui::Spacing();
+            }
+        }
+        if (!Config::Hidden.IKnowWhatImDoing) {
+            return;
+        }
+        ImUtil_Unique 
+		{
+            PSString T00 = "Enabled Debug Mode for Auto-Aim Blend Values. \n"
+                           "- While enabled, blend values are forced to Forced Blend X/Y values below \n"
+                           "- Force Left/Right determine side of attack, Force Close/Far should be obvious \n"
+                           "- Turning this off returns original, not forced behavior.";
+            PSString T0 = "Enforces specific manual blending values while debugging";
+            PSString T1 = "True = Left, false = Right";
+            PSString T2 = "True = Close attacks, False = Far attacks";
+            if (ImGui::CollapsingHeader("Forced Debug", ImUtil::HeaderFlagsDefaultOpen)) {
+                ImGuiEx::CheckBox("Override Blend Values", &Config::AutoAim.bEnforceManualValues, T00);
+                ImGuiEx::CheckBox("Force Left Attacks", &Config::AutoAim.bForceLeftAttacks, T1);
+                ImGuiEx::CheckBox("Force Understomps", &Config::AutoAim.bForceUnderstomps, T2);
+                ImGuiEx::SliderF("Forced Blend X (Forward/Back) ", &GTS::Config::AutoAim.fForcedAutoAim_X, -0.999f, 0.999f, T0, "%.2f");
+                ImGuiEx::SliderF("Forced Blend Y (Left/Right)", &GTS::Config::AutoAim.fForcedAutoAim_Y, -0.999f, 0.999f, T0, "%.2f");
                 ImGui::Spacing();
             }
         }

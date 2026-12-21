@@ -275,6 +275,10 @@ namespace GTS {
 		if (!Config::AI.bPanic) {
 			return; // Disallow Panic if bool is false.
 		}
+		bool protectionEnabled = false;
+		if (auto data = Transient::GetActorData(giant)) {
+			protectionEnabled = data->ProtectionEnabled; 
+		}
 		for (auto tiny: FindSomeActors("AiActors", 2)) {
 			if (tiny != giant && !tiny->IsPlayerRef() && !IsTeammate(tiny)) {
 				if (tiny->IsDead() || IsInSexlabAnim(tiny, giant)) {
@@ -282,6 +286,9 @@ namespace GTS {
 				}
 				if (IsBeingHeld(giant, tiny)) {
 					return;
+				}
+				if (protectionEnabled && !IsHostile(giant, tiny)) {
+					continue; // Don't scare friendlies if Tiny Protection is on 
 				}
 				float get_difference = get_scale_difference(giant, tiny, SizeType::VisualScale, false, true); // Apply HH difference as well
 				float sizedifference = std::clamp(get_difference, 0.10f, 12.0f);

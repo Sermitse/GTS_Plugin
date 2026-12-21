@@ -202,7 +202,7 @@ namespace GTS {
 				CrushManager::Crush(giant, tiny);
 				return;
 			} else if (!pastCrushThreshold && !CrushManager::AlreadyCrushed(tiny) && GetAV(tiny, ActorValue::kHealth) <= 0.0f) {
-				ReportDeath(giant, tiny, DamageSource::Stomped);
+				ReportDeath(giant, tiny, DamageSource::DefaultSizeKill);
 			}
 		}
 	}

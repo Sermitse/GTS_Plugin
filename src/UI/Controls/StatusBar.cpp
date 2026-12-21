@@ -20,16 +20,16 @@ namespace {
 	PSString TCalamityDuration	= "Remaining duration of Tiny Calamity";
 	PSString TProtectDuration   = "Tiny Protection is active\n"
 			"- You can walk around allies without the risk of crushing them\n"
-			"- This protection drains your stamina while active. \n"
+			"- This protection drains your stamina while active \n"
 			"- Duration is based on your stamina\n";
 
 	PSString TDamageResist = "Total damage resistance in percent.\n"
-		"Effectively increases total HP.";
+		"Effectively increases total HP";
 
 	PSString TOnTheEdge = "When health drops below 60%%:\n"
-		"- All growth gained becomes stronger the less health there is.\n"
-		"- Hostile shrinking is less effective the less health there is.\n\n"
-		"The effect is strongest when 10%% (or less) HP remains.";
+		"- All growth gained becomes stronger the less health there is\n"
+		"- Hostile shrinking is less effective the less health there is\n\n"
+		"The effect is strongest when 10%% (or less) HP remains";
 
 	PSString TSizeReserve = "Total size stored from the size reserve perk.\n"
 		"Gained by eating/absorbing/crushing others";
@@ -41,14 +41,14 @@ namespace {
 		"- Growth rate and growth chance from random growth\n"
 		"- The stregth of the shrink outburst power and the amount of growth gained on hit\n"
 		"- Shrink resistance towards all hostile shrink sources\n\n"
-		"The enchantment can be obtained from the 'Amulet of Giants', which has a chance to appear in end of dungeon chests.";
+		"The enchantment can be obtained from the 'Amulet of Giants', which has a chance to appear in end of dungeon chests";
 
-	PSString TLifeAbsorb = "Current amount of Life Absorption stacks.\n"
-				           "Gained by having the relevant perk and performing Size-Related Overkills.";
+	PSString TLifeAbsorb = "Current amount of Life Absorption stacks\n"
+				           "Gained by having the relevant perk and performing Size-Related Overkills";
 
 
-	PSString TCataclismicStompStacks = "Currrent amount of Cataclismic Stomp stacks.\n"
-		                               "Gained by having the relevant perk and after Vore fully consumes someone.";
+	PSString TCataclismicStompStacks = "Currrent amount of Cataclismic Stomp stacks\n"
+		                               "Gained by having the relevant perk and after Vore fully consumes someone";
 
 	PSString TVoreBeingAbsorbed = "Current count of tinies being digested/absorbed";
 
