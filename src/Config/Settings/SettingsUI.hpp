@@ -136,7 +136,7 @@ struct WindowSettingsKillFeed_t {
     uint8_t iMaxVisibleEntries = 8;
     float fFontScaleMult = 1.0f;
     bool bShowGameKills = true;
-    bool bShowWorldKills = true;
+    bool bShowWorldKills = false;
      
     std::array<float, 3> f3BGColor        = { 0.0f, 0.0f, 0.0f };
     std::array<float, 3> f3AttackerColor  = { 1.0f, 1.0f, 1.0f };

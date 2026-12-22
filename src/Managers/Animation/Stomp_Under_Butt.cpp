@@ -174,13 +174,14 @@ namespace {
     void GTS_UnderStomp_ButtCamOn(AnimationEventData& data) {
 		DrainStamina(&data.giant,"StaminaDrain_UnderButtCrush", Runtime::PERK.GTSPerkDestructionBasics, true, 18.0f); // 13.5 * 5.1
 		ManageCamera(&data.giant, true, CameraTracking::Butt);
+		data.stage = 2;
 		data.disableHH = true;
-		data.HHspeed = 0.5f;
+		data.HHspeed = 3.0f;
 	}
     void GTS_UnderStomp_ButtCamOff(AnimationEventData& data) {
 		ManageCamera(&data.giant, false, CameraTracking::Butt);
 		data.disableHH = false;
-		data.HHspeed = 1.0f;
+		data.HHspeed = 6.0f;
 	}
 
     void GTS_UnderStomp_ButtImpact(AnimationEventData& data) {
