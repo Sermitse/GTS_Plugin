@@ -103,7 +103,8 @@ namespace GTS {
 
         	PSString T1 = "When enabled:\n"
         				  "Replaces the light, non understomp stomp animations made by SonderBain with different\n"
-        				  "versions made by NickNack.";
+        				  "versions made by NickNack.\n"
+                          "- WARNING: DISABLING IT REPLACES LIGHT STOMPS WITH ANIMATIONS THAT DO NOT SUPPORT AUTO-AIM";
 
             PSString T3 = "Toggle whether actions like kicks ragdoll the player, if done by followers";
            

@@ -265,12 +265,14 @@ namespace GTS {
             PSString T0 = "Enforces specific manual blending values while debugging";
             PSString T1 = "True = Left, false = Right";
             PSString T2 = "True = Close attacks, False = Far attacks";
-            if (ImGui::CollapsingHeader("Forced Debug", ImUtil::HeaderFlagsDefaultOpen)) {
+            if (ImGui::CollapsingHeader("Debug Mode", ImUtil::HeaderFlagsDefaultOpen)) {
                 ImGuiEx::CheckBox("Override Blend Values", &Config::AutoAim.bEnforceManualValues, T00);
+                ImGui::BeginDisabled(!Config::AutoAim.bEnforceManualValues);
                 ImGuiEx::CheckBox("Force Left Attacks", &Config::AutoAim.bForceLeftAttacks, T1);
                 ImGuiEx::CheckBox("Force Understomps", &Config::AutoAim.bForceUnderstomps, T2);
                 ImGuiEx::SliderF("Forced Blend X (Forward/Back) ", &GTS::Config::AutoAim.fForcedAutoAim_X, -0.999f, 0.999f, T0, "%.2f");
                 ImGuiEx::SliderF("Forced Blend Y (Left/Right)", &GTS::Config::AutoAim.fForcedAutoAim_Y, -0.999f, 0.999f, T0, "%.2f");
+                ImGui::EndDisabled();
                 ImGui::Spacing();
             }
         }
